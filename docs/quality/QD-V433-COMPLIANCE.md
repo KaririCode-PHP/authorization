@@ -5,7 +5,7 @@
 | Component | `kariricode/authorization` 4.0.0 |
 | Specification | KaririCode Specification V4.3.3 · ARFA 1.3 Level 1 · OWASP ASVS 5.0 Level 2 |
 | Date | 2026-11-27 |
-| Status | **PENDING** — local gates green; the first CI run is open (§4) |
+| Status | **PASS** — every automated gate passes locally and in CI run [46091023022](https://github.com/KaririCode-PHP/authorization/actions/runs/46091023022) at `830610f` |
 
 ## 1. Automated Gates (§29.1)
 
@@ -42,7 +42,7 @@ Enforced by `tests/Conformance/ArfaConformanceTest.php`: strict types and one PS
 
 | Gate | Criterion | Status |
 |---|---|---|
-| G1 | all §29.1 checks pass | local: pass · CI: pending |
+| G1 | all §29.1 checks pass | local: pass · CI: pass (run 46091023022) |
 | G2 | documentation criteria (§17) | pass — every type: role, preconditions, thread-safety, side effects, example, references, `@since` |
 | G3 | no P0 in manual review | pass (review of 2026-10-02) |
 | G4 | `arfa.level` and `asvs.level` declared | pass (`extra.kariricode`) |
@@ -61,4 +61,4 @@ Enforced by `tests/Conformance/ArfaConformanceTest.php`: strict types and one PS
 | SBOM generated | pass locally; CI uploads it per build |
 | Dependencies pinned | pass — CI actions by SHA, kcode by version and SHA-256, the toolchain in `devkit.php` and `.kcode/composer.lock`, the runtime in `composer.lock` |
 | Signed release tag | open, not blocking — a release created from the GitHub UI is not signed; `git tag -s v4.0.0` signs it |
-| First green CI run | **open** — the workflow has not run on GitHub yet |
+| First green CI run | pass — run 46091023022: the gates on PHP 8.4, the suites on PHP 8.5 with the lowest dependencies |

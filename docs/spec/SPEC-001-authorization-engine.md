@@ -171,7 +171,7 @@ Toolchain and rationale: ADR-008 and ADR-009. Measured results and open release 
 | Mutation | `composer mutation` | MSI ≥ 80% | 366 mutants, MSI 88.8%, covered MSI 98.5%; 5 equivalent escapes documented |
 | SBOM | `composer sbom` | CycloneDX 1.5 | 2 runtime and 105 development components |
 
-Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conformance`. Open release item (§24, §32): the first green CI run; the signed tag is tracked in the QD.
+Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conformance`. The first CI run passed (run 46091023022); the signed tag is tracked in the QD.
 
 ## 11. Enum Justification (E-003)
 
