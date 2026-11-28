@@ -195,6 +195,25 @@ final class LayeredAuthorizerTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
+    public function anAuditFailureTheSinkAlreadyReportedIsNotWrappedAgain(): void
+    {
+        $reported   = AuditFailedException::fromFailures([new \RuntimeException('primary sink'), new \RuntimeException('replica sink')]);
+        $authorizer = new LayeredAuthorizer(
+            new PolicyRegistry(global: [new StubPolicy('owner', Decision::Granted)]),
+            new SpyAuditLogger($reported),
+        );
+
+        try {
+            $authorizer->authorize(Fixtures::context());
+            self::fail('A grant that could not be audited must not be returned.');
+        } catch (AuditFailedException $e) {
+            self::assertSame($reported, $e);
+            self::assertCount(2, $e->failures);
+        }
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function anAuditFailureOnTheBypassPathAlsoFailsClosed(): void
     {
         $authorizer = new LayeredAuthorizer(
