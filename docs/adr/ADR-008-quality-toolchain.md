@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted — 2026-10-02 |
+| Status | Accepted — 2026-10-02; superseded by ADR-009 (2026-11-27) in how the tools are installed and run, and in the lock file |
 | Component | kariricode/authorization 4.0 |
 | Standards | Spec V4.3.3 §13, §24, §29, §30, §31, §32 · PER Coding Style 3.1 |
 | Related | ADR-007; DependencyInjection, CircuitBreaker and RateLimiter tooling ADRs |
