@@ -1,4 +1,5 @@
 /vendor/
+/.kcode/
 /build/
 /.phpunit.cache/
 /.php-cs-fixer.cache

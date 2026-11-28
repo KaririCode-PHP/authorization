@@ -1,13 +1,17 @@
 {
     // Mutation testing — MSI ≥ 80% on the domain (ecosystem quality gate).
-    "$schema": "vendor/infection/infection/resources/schema.json",
+    // The suites keep no state outside the process, so mutant runs can
+    // share the machine.
+    "$schema": ".kcode/vendor/infection/infection/resources/schema.json",
     "source": {
         "directories": ["src"]
     },
     "phpUnit": {
-        "configDir": "."
+        "configDir": ".",
+        "customPath": ".kcode/vendor/bin/phpunit"
     },
-    "testFrameworkOptions": "--testsuite=Unit,Integration",
+    "testFramework": "phpunit",
+    "testFrameworkOptions": "--testsuite=unit,integration",
     "mutators": {
         "@default": true
     },

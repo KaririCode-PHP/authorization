@@ -1,9 +1,23 @@
-# Spec V4.3.3 §29.1 — static analysis: level max, zero errors.
+# Spec V4.3.3 §29.1 — static analysis: level max, zero errors; §13 —
+# cognitive complexity <= 15 per method, through the rule kcode installs
+# with the toolchain (devkit.php, ADR-009).
+includes:
+    - .kcode/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
+
 parameters:
     level: max
+    phpVersion: 80400
     paths:
         - src
         - tests
         - tools
     bootstrapFiles:
         - tests/bootstrap.php
+    scanDirectories:
+        - .kcode/vendor/phpunit/phpunit/src
+        - .kcode/vendor/nikic/php-parser/lib
+    cognitive_complexity:
+        function: 15
+        class: 1000
+        dependency_tree: 1000
+        dependency_tree_types: []

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Authorization\Tests\Conformance;
 
+use PhpParser\Node;
+use PhpParser\NodeFinder;
+use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -174,16 +177,34 @@ final class ArfaConformanceTest extends TestCase
         $extra    = $composer['extra'] ?? null;
         self::assertIsArray($extra);
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.3.3', 'error-code-range' => 'AZ-7300–7499'],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.3.3', 'error-code-range' => 'AZ 7300–7499'],
             $extra['kariricode'] ?? null,
             'Spec V4.3.3 §4 and gate G4',
         );
-        self::assertSame(['php', 'kariricode/contract'], \array_keys((array) ($composer['require'] ?? [])), 'the contract is the only runtime dependency (§31)');
-        $dev = (array) ($composer['require-dev'] ?? []);
-        foreach (['phpunit/phpunit', 'phpstan/phpstan', 'vimeo/psalm', 'friendsofphp/php-cs-fixer', 'infection/infection', 'nikic/php-parser'] as $tool) {
-            self::assertArrayHasKey($tool, $dev);
+        self::assertSame(['php', 'kariricode/contract', 'kariricode/exception'], \array_keys((array) ($composer['require'] ?? [])), 'the contract and the exception bases are the only runtime dependencies (§31)');
+        self::assertArrayNotHasKey('require-dev', $composer, 'KaririCode Devkit installs the toolchain (ADR-009)');
+
+        $devkit = require SourceTree::root() . '/devkit.php';
+        self::assertIsArray($devkit);
+        self::assertTrue($devkit['root_configs'] ?? false, 'kcode runs the configs committed at the root (§31)');
+        $tools = $devkit['tools'] ?? null;
+        self::assertIsArray($tools);
+        foreach (['phpunit', 'phpstan', 'psalm', 'php-cs-fixer', 'infection/infection', 'tomasvotruba/cognitive-complexity'] as $tool) {
+            self::assertArrayHasKey($tool, $tools);
         }
-        self::assertArrayNotHasKey('kariricode/devkit', $dev, 'the Specification prevails over the Devkit');
+    }
+
+    #[Test]
+    public function callsWithThreeOrMoreArgumentsNameThem(): void
+    {
+        $offenders = [];
+        foreach (SourceTree::files() as $relative => $path) {
+            foreach (self::unnamedCallLines(SourceTree::read($path)) as $line) {
+                $offenders[] = $relative . ':' . $line;
+            }
+        }
+
+        self::assertSame([], $offenders, 'Spec V4.3.3 §30: a method call, static call or `new` with three or more arguments names them');
     }
 
     #[Test]
@@ -214,6 +235,30 @@ final class ArfaConformanceTest extends TestCase
             }
             self::assertStringNotContainsString('{', $entry->getFilename(), 'brace-expansion leftover: ' . $entry->getPathname());
         }
+    }
+
+    /** @return list<int> start lines of the calls with three or more arguments, spreads aside, one of them positional */
+    private static function unnamedCallLines(string $code): array
+    {
+        $calls = new NodeFinder()->find(
+            new ParserFactory()->createForHostVersion()->parse($code) ?? [],
+            static fn(Node $node): bool => $node instanceof Node\Expr\MethodCall
+                || $node instanceof Node\Expr\NullsafeMethodCall
+                || $node instanceof Node\Expr\StaticCall
+                || ($node instanceof Node\Expr\New_ && !$node->class instanceof Node\Stmt\Class_),
+        );
+        $lines = [];
+        foreach ($calls as $call) {
+            if (!$call instanceof Node\Expr\CallLike || $call->isFirstClassCallable()) {
+                continue;
+            }
+            $arguments = \array_filter($call->getArgs(), static fn(Node\Arg $argument): bool => !$argument->unpack);
+            if (\count($arguments) >= 3 && [] !== \array_filter($arguments, static fn(Node\Arg $argument): bool => null === $argument->name)) {
+                $lines[] = $call->getStartLine();
+            }
+        }
+
+        return $lines;
     }
 
     /** @return array<string, mixed> */
