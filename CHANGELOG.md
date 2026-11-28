@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to `kariricode/authorization` are documented here.
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased] — target 4.0.0
+
+> **Consolidation note.** Earlier drafts of this file listed 4.0.1 and 4.0.2 as patch releases although they contained backward-incompatible changes. SemVer 2.0.0 §8 requires a major increment for those, so every review iteration is folded into the first 4.0.0 release. None of these versions has been tagged.
+
+### Changed — breaking
+
+- **Ecosystem contracts (ADR-007).** The component requires `kariricode/contract` ^2.11 and no longer `kariricode/authenticator`; every signature types against `KaririCode\Contract\Security\Identity` (`subject`, `roles`, `scopes`, `claims`). The authenticator's former `ValueObject\Identity` (`id`, `tenantId`) no longer exists.
+- `AccessDeniedException` is removed: a denial is an `AuthorizationResult`, and the edge maps it to its transport (Spec V4.3.3 §8; no contract family maps to 403). Codes 7300–7309 stay reserved.
+- `AuthorizationContext::getAttribute()` is `attribute()` (Spec V4.3.3 §18 bans accessors; mirrors `Identity::claim()`).
+- `AclEntry::$identityId` is `$subject`.
+- `UnresolvableResourceException::ownershipRequired()` (7321) is removed; the remaining factory has a generic message.
+- `composer.json` metadata moves to `extra.kariricode.{arfa, asvs, spec, error-code-range}` (Spec V4.3.3 §4, E-044).
+- Invalid input raises `InvalidContextException` and inconsistent setup `InvalidConfigurationException` instead of `\InvalidArgumentException`.
+- `AuthorizationManager` is now `Core\LayeredAuthorizer(policies, audit, fallback, configuration)`: Spec §29.2 forbids "Manager" names and §13 caps parameters at four. RBAC/ACL loaders move to `Core\FallbackLayers`; strategy and bypass role to `Configuration\AuthorizerConfiguration`.
+- Namespaces `Guard\` → `Core\` and `Bridge\` → `Integration\` (Spec §31 project structure).
+- The audit logger is required. `recordDecision(context, result)` and `recordBypass(context, result, bypassRole)`; the never-passed `$requestId` is replaced by `AuthorizationContext::$correlationId`.
+- `Authorizer::can()` / `check()` accept `ResourceIdentifier|ResourceOwner|string|null` only (ADR-003).
+- `ResourceOwner` declares PHP 8.4 interface properties `$resourceType` and `$resourceId` instead of getters.
+- `AclLoader::hasAclPermission()` receives the evaluation instant `$at`.
+- `PolicyRegistry` and `RoleHierarchy` are immutable: `withTypePolicy()`, `withGlobalPolicy()`, `new RoleHierarchy([...])`.
+- `AccessStrategy::AnyOf` is XACML deny-unless-permit and `AccessStrategy::AllOf` is unanimous permit; previously they duplicated `GrantOverrides` and `DenyOverrides` (ADR-002).
+- Events carry `AuthorizationContext` and `AuthorizationResult`; `PolicyEvaluated` is renamed `AuthorizationDecided`.
+- `Permission` constructor is `(name, description)`; the scope is derived from the name.
+- `AuthorizationContext::forClass()` / `forInstance()` removed — use the constructor with named arguments.
+
+### Added
+
+- Ecosystem V4.3.3 conventions (ADR-008): `InvalidContextException` (Validation, 7340–7349) and `InvalidConfigurationException` (Configuration, 7350–7369) replace every `throw new \InvalidArgumentException`; all throw sites use named factories; messages start with `[AZ_73xx]`; every type docblock states role, preconditions, thread-safety, side effects, example, references and `@since`; named arguments at every call with three or more arguments.
+- Toolchain: AST complexity with cognitive complexity and the named-argument rule (`tools/complexity.php`), secret scan with self-test, CycloneDX 1.5 SBOM, SHA-pinned CI workflow, `composer validate --strict` in `composer security`; `CONTRIBUTING.md`, `SECURITY.md`, `docs/quality/QD-V433-COMPLIANCE.md`, ADR-008.
+- `#[RequiresScope]`: OAuth scope requirements next to permissions (OWASP ASVS 5.0 10.3.2).
+- Each exception implements one `kariricode/contract` family: `PolicyNotFoundException` → Configuration, `UnresolvableResourceException` → NotFound, `AuditFailedException` → Runtime (Spec V4.3.3 §8.4).
+- `LoggingBridge` logs `actor.anonymous` and reads the tenant from a configurable claim (`tenant_id` by default).
+- `Exception\AuditFailedException` (7330), `Event\AccessBypassed`, `Configuration\AuthorizerConfiguration`, `Core\FallbackLayers`.
+- `ResourceIdentifier::parse()`, `fromOwner()`, `SEPARATOR`; `AuthorizationContext::hasAttribute()` and `$correlationId`; `RoleHierarchy::satisfies()`; `PolicyDescriptor::GLOBAL`.
+- Typed error-code constants on every exception; `#[\Override]` on every implementing method.
+- Test suites: unit, integration and conformance (124 tests), including the combining-algorithm truth table, a `fail-closed` group, contract-family, accessor, docblock and supply-chain checks.
+- Tooling for the Spec V4.3.3 §29.1 gate: PHPStan level max, Psalm errorLevel 1, PER Coding Style, the AST analyzer in `tools/`, mutation testing with Infection (MSI ≥ 80%).
+- ADR-005 (fail-closed audit), ADR-006 (opt-in role bypass), ADR-007 (ecosystem contracts); threat model (`docs/security/THREAT-MODEL.md`, Spec §24); SPEC-001 rewritten.
+
+### Removed
+
+- `kariricode/authenticator` requirement (replaced by the contract) and the unused `kariricode/contract ^4.0` constraint of the first draft.
+- `AuthorizationResult::$isBypass` — a forgeable flag controlled audit routing.
+- The `error_log()` fallback in the audit path.
+- Scaffolding directories with literal brace names (`src/{Attribute,Bridge,...}`, `{docs/adr,...}`).
+
+### Fixed
+
+- Pipeline fall-through: a composite whose policies all abstained returned a terminal deny, making RBAC and ACL unreachable.
+- `CompositePolicy` evaluated non-applicable delegates in four of five strategies.
+- `CompositeAuthorizationAuditLogger` rebuilt failures as `RuntimeException($e->getMessage(), $e->getCode())`: a `TypeError` for `PDOException` (string SQLSTATE) and lost stack traces.
+- `CacheBridge::remember()` check-then-get race; `get()` conflated stored nulls with misses.
+- `AclEntry::grants()` read the wall clock inside a value object.
+- `AuthorizationContext` replaced an explicit `null` attribute with the default.
+- `Permission` accepted empty segments (`post.`); `ResourceIdentifier` accepted `#` in types; `RoleHierarchy` accepted empty names and duplicate edges.
+- `LoggingBridge` logged an abstention as "Authorization denied".
+- `PolicyRegistry` silently let two distinct policies share a name.
+- Incorrect citations: "OWASP ASVS §4.1.2" for error messages (now ASVS 5.0 16.5.1), "XACML §7.12–7.15" for combining algorithms (Appendix C), "three-valued XACML" (XACML has four decision values).
+
+### Security
+
+- Audit failures withhold the decision instead of returning an unaudited grant (ADR-005; ASVS 5.0 16.5.3; OWASP Top 10:2025 A10).
+- The role bypass is disabled by default and never applies to anonymous identities (ADR-006, ADR-007).
+- Objects not implementing `ResourceOwner` no longer fall back to their class name as resource type (ADR-003).
+- `AnyOf`/`AllOf` corrections and applicable-only voting change results only toward denial.
+- Empty `#[RequiresPermission]`, `#[RequiresRole]` and `#[RequiresScope]` sets are rejected; `requireAll` over an empty set passed vacuously.
+- Exception messages no longer echo resource identifiers (Spec V4.3.3 E-047).
+
+### Migration from 3.1
+
+- Voters, `Subject`/`Resource` models, the ExpressionLanguage engine and `AccessDecisionManager` are replaced by plain-PHP policies, the ecosystem `Identity` contract, `ResourceIdentifier` and `LayeredAuthorizer`.

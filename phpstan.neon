@@ -1,0 +1,9 @@
+# Spec V4.3.3 §29.1 — static analysis: level max, zero errors.
+parameters:
+    level: max
+    paths:
+        - src
+        - tests
+        - tools
+    bootstrapFiles:
+        - tests/bootstrap.php

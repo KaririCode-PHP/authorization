@@ -1,0 +1,228 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\Authorization\Tests\Conformance;
+
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * KaririCode Spec V4.3.3 §29.2 conformance rules, gate G4 (§29.3) and the
+ * supply-chain checks of §24/§32, executed against the repository.
+ */
+#[CoversNothing]
+final class ArfaConformanceTest extends TestCase
+{
+    private const array FAMILIES = ['Validation', 'NotFound', 'Configuration', 'Protocol', 'ContainerFailure', 'Runtime'];
+
+    private const array DOC_LABELS = ['Preconditions:', 'Thread-safety:', 'Side effects:', 'Example:', 'References:', '@since'];
+
+    #[Test]
+    public function everyFileDeclaresStrictTypesAndOneMatchingType(): void
+    {
+        foreach (SourceTree::files() as $relative => $path) {
+            $code = SourceTree::read($path);
+            self::assertStringContainsString('declare(strict_types=1);', $code, $relative);
+            self::assertSame(1, \preg_match_all('/^(?:final |abstract |readonly )*(?:class|interface|enum|trait) \w+/m', $code), $relative);
+        }
+        self::assertCount(\count(SourceTree::files()), SourceTree::types(), 'every file maps to its PSR-4 type');
+    }
+
+    #[Test]
+    public function namesAvoidBannedSuffixesAndVagueNouns(): void
+    {
+        foreach (SourceTree::types() as $fqcn => $type) {
+            self::assertDoesNotMatchRegularExpression('/Interface$|Manager|Helper|Util/', $type->getShortName(), $fqcn . ' (§16)');
+        }
+    }
+
+    #[Test]
+    public function concreteClassesAreFinalAndValueCarriersAreReadonly(): void
+    {
+        foreach (SourceTree::types() as $fqcn => $type) {
+            if ($type->isInterface() || $type->isEnum() || $type->isAbstract()) {
+                continue;
+            }
+            self::assertTrue($type->isFinal(), $fqcn . ' must be final');
+            $carrier = 1 === \preg_match('/\\\\(ValueObject|Event|Configuration)\\\\/', $fqcn) || [] !== $type->getAttributes(\Attribute::class);
+            if ($carrier) {
+                self::assertTrue($type->isReadOnly(), $fqcn . ' must be a readonly class');
+            }
+        }
+    }
+
+    #[Test]
+    public function noSerializationMagicAccessorsHooksOrStaticState(): void
+    {
+        foreach (SourceTree::types() as $fqcn => $type) {
+            foreach ($type->getMethods() as $method) {
+                if ($method->getDeclaringClass()->getName() !== $fqcn) {
+                    continue;
+                }
+                $name = $method->getName();
+                self::assertNotContains($name, ['toArray', 'fromArray', 'jsonSerialize'], $fqcn . ' (E-001)');
+                self::assertFalse(\str_starts_with($name, '__') && '__construct' !== $name, $fqcn . '::' . $name . ' (magic method)');
+                self::assertDoesNotMatchRegularExpression('/^[gs]et[A-Z]/', $name, $fqcn . '::' . $name . ' (§18 accessor)');
+            }
+            foreach ($type->getProperties() as $property) {
+                self::assertFalse($property->isStatic(), $fqcn . '::$' . $property->getName() . ' is static state (§12)');
+                if (!$type->isInterface()) {
+                    self::assertFalse($property->hasHooks(), $fqcn . '::$' . $property->getName() . ' declares hooks (E-040)');
+                }
+            }
+        }
+    }
+
+    #[Test]
+    public function inheritanceDepthWithinTheEcosystemIsAtMostTwo(): void
+    {
+        foreach (SourceTree::types() as $fqcn => $type) {
+            $depth  = 0;
+            $parent = $type->getParentClass();
+            while (false !== $parent && \str_starts_with($parent->getName(), 'KaririCode\\')) {
+                ++$depth;
+                $parent = $parent->getParentClass();
+            }
+            self::assertLessThanOrEqual(2, $depth, $fqcn);
+        }
+    }
+
+    #[Test]
+    public function everyExceptionHasOneContractFamilyAndCodesInRange(): void
+    {
+        foreach (SourceTree::types() as $fqcn => $type) {
+            if (!$type->isSubclassOf(\Throwable::class) || $type->isAbstract()) {
+                continue;
+            }
+            $families = \array_filter(self::FAMILIES, static fn(string $f): bool => $type->implementsInterface('KaririCode\\Contract\\Exception\\' . $f));
+            self::assertCount(1, $families, $fqcn . ' (Spec V4.3.3 §8.4)');
+            foreach ($type->getReflectionConstants() as $constant) {
+                $value = $constant->getValue();
+                self::assertIsInt($value, $fqcn . '::' . $constant->getName());
+                self::assertGreaterThanOrEqual(7300, $value);
+                self::assertLessThanOrEqual(7499, $value);
+            }
+        }
+    }
+
+    #[Test]
+    public function throwSitesUseNamedFactoriesAndNoCatchFailsOpen(): void
+    {
+        foreach (SourceTree::files() as $relative => $path) {
+            $code = SourceTree::code($path);
+            self::assertStringNotContainsString('throw new ', $code, $relative . ': throw sites use named factories (§8.4)');
+            foreach (['error_log(', 'method_exists(', 'fromCallable(', 'fn' . ' ('] as $banned) {
+                self::assertStringNotContainsString($banned, $code, $relative . ': ' . $banned);
+            }
+            \preg_match_all('/catch \([^)]*\)\s*\{(?<body>[^}]*)\}/', $code, $catches);
+            foreach ($catches['body'] as $body) {
+                self::assertMatchesRegularExpression('/\bthrow\b|\$failures\[\]/', $body, $relative . ': catch fails open (A10:2025)');
+            }
+        }
+    }
+
+    #[Test]
+    public function sectionMarkersAreExactly72Characters(): void
+    {
+        foreach (SourceTree::files() as $relative => $path) {
+            foreach (\explode("\n", SourceTree::read($path)) as $number => $line) {
+                $trimmed = \ltrim($line);
+                if (\str_starts_with($trimmed, '// ──')) {
+                    self::assertSame(72, \mb_strlen($trimmed), $relative . ':' . ($number + 1));
+                }
+            }
+        }
+    }
+
+    #[Test]
+    public function everyTypeDocblockHasTheCanonicalSections(): void
+    {
+        foreach (SourceTree::types() as $fqcn => $type) {
+            $doc = (string) $type->getDocComment();
+            foreach (self::DOC_LABELS as $label) {
+                self::assertStringContainsString($label, $doc, $fqcn . ' (§17: ' . $label . ')');
+            }
+        }
+    }
+
+    #[Test]
+    public function documentationReferencesResolve(): void
+    {
+        $root      = SourceTree::root();
+        $documents = [$root . '/README.md', $root . '/CONTRIBUTING.md', ...\glob($root . '/docs/*/*.md') ?: [], ...\array_values(SourceTree::files())];
+        $missing   = [];
+        foreach ($documents as $document) {
+            $text = SourceTree::read($document);
+            \preg_match_all('#docs/(?:adr|spec|quality|security)/[\w.-]+\.md#', $text, $paths);
+            foreach ($paths[0] as $reference) {
+                \is_file($root . '/' . $reference) || $missing[] = \basename($document) . ' -> ' . $reference;
+            }
+            \preg_match_all('/\bADR-(\d{3})\b/', $text, $adrs);
+            foreach (\array_unique($adrs[1]) as $number) {
+                [] !== (\glob($root . "/docs/adr/ADR-{$number}-*.md") ?: []) || $missing[] = \basename($document) . " -> ADR-{$number}";
+            }
+        }
+        self::assertSame([], $missing);
+    }
+
+    #[Test]
+    public function composerDeclaresTheConformanceAndTheToolchain(): void
+    {
+        $composer = $this->composer();
+        $extra    = $composer['extra'] ?? null;
+        self::assertIsArray($extra);
+        self::assertSame(
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.3.3', 'error-code-range' => 'AZ-7300–7499'],
+            $extra['kariricode'] ?? null,
+            'Spec V4.3.3 §4 and gate G4',
+        );
+        self::assertSame(['php', 'kariricode/contract'], \array_keys((array) ($composer['require'] ?? [])), 'the contract is the only runtime dependency (§31)');
+        $dev = (array) ($composer['require-dev'] ?? []);
+        foreach (['phpunit/phpunit', 'phpstan/phpstan', 'vimeo/psalm', 'friendsofphp/php-cs-fixer', 'infection/infection', 'nikic/php-parser'] as $tool) {
+            self::assertArrayHasKey($tool, $dev);
+        }
+        self::assertArrayNotHasKey('kariricode/devkit', $dev, 'the Specification prevails over the Devkit');
+    }
+
+    #[Test]
+    public function theLockFileIsVersionedButNotDistributedAndCiIsPinned(): void
+    {
+        $root = SourceTree::root();
+        self::assertStringNotContainsString('composer.lock', SourceTree::read($root . '/.gitignore'));
+        self::assertMatchesRegularExpression('#^/composer\.lock\s+export-ignore$#m', SourceTree::read($root . '/.gitattributes'));
+
+        \preg_match_all('/uses:\s*([^\s#]+)/', SourceTree::read($root . '/.github/workflows/ci.yml'), $uses);
+        self::assertNotEmpty($uses[1]);
+        foreach ($uses[1] as $action) {
+            self::assertMatchesRegularExpression('/@[0-9a-f]{40}$/', $action, $action);
+        }
+    }
+
+    #[Test]
+    public function theTreeHasNoScaffoldingArtifacts(): void
+    {
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator(SourceTree::root(), \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST,
+        );
+        foreach ($iterator as $entry) {
+            \assert($entry instanceof \SplFileInfo);
+            if (\str_contains($entry->getPathname(), '/vendor/')) {
+                continue;
+            }
+            self::assertStringNotContainsString('{', $entry->getFilename(), 'brace-expansion leftover: ' . $entry->getPathname());
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function composer(): array
+    {
+        $composer = \json_decode(SourceTree::read(SourceTree::root() . '/composer.json'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($composer);
+
+        /** @var array<string, mixed> $composer */
+        return $composer;
+    }
+}

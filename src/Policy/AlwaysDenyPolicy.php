@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\Authorization\Policy;
+
+use KaririCode\Authorization\Contract\Policy;
+use KaririCode\Authorization\ValueObject\AuthorizationContext;
+use KaririCode\Authorization\ValueObject\AuthorizationResult;
+
+// ── AlwaysDeny Policy ────────────────────────────────────────────────
+
+/**
+ * Denies unconditionally — a kill switch for a deprecated, disabled or
+ * compromised resource type.
+ *
+ * Preconditions: under DenyOverrides, AllOf and (registered first)
+ * FirstApplicable it wins outright and RBAC/ACL are never consulted; under
+ * GrantOverrides or AnyOf another policy's grant still wins.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $registry = new PolicyRegistry()->withTypePolicy('legacy-report', new AlwaysDenyPolicy('Legacy reports are retired.'));
+ *
+ * References: ADR-002.
+ *
+ * @since 4.0.0
+ */
+final readonly class AlwaysDenyPolicy implements Policy
+{
+    public function __construct(private string $denyReason = 'Access to this resource is disabled.') {}
+
+    #[\Override]
+    public function evaluate(AuthorizationContext $context): AuthorizationResult
+    {
+        return AuthorizationResult::denied(
+            reason: $this->denyReason,
+            policyName: $this->policyName(),
+            action: $context->action,
+            resourceType: $context->resource->type ?? '',
+        );
+    }
+
+    #[\Override]
+    public function appliesTo(AuthorizationContext $context): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function policyName(): string
+    {
+        return 'AlwaysDenyPolicy';
+    }
+}

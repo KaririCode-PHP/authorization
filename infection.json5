@@ -1,0 +1,20 @@
+{
+    // Mutation testing — MSI ≥ 80% on the domain (ecosystem quality gate).
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"]
+    },
+    "phpUnit": {
+        "configDir": "."
+    },
+    "testFrameworkOptions": "--testsuite=Unit,Integration",
+    "mutators": {
+        "@default": true
+    },
+    "logs": {
+        "text": "build/infection/infection.log",
+        "summary": "build/infection/summary.log"
+    },
+    "minMsi": 80,
+    "minCoveredMsi": 80
+}
