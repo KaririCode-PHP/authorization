@@ -7,6 +7,7 @@ namespace KaririCode\Authorization\Tests\Unit\Exception;
 use KaririCode\Authorization\Enum\Decision;
 use KaririCode\Authorization\Enum\Effect;
 use KaririCode\Authorization\Exception\AuditFailedException;
+use KaririCode\Authorization\Exception\AzCode;
 use KaririCode\Authorization\Exception\InvalidConfigurationException;
 use KaririCode\Authorization\Exception\InvalidContextException;
 use KaririCode\Authorization\Exception\PolicyNotFoundException;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AuditFailedException::class)]
 #[CoversClass(InvalidContextException::class)]
 #[CoversClass(InvalidConfigurationException::class)]
+#[CoversClass(AzCode::class)]
 #[CoversClass(Decision::class)]
 #[CoversClass(Effect::class)]
 final class ExceptionsTest extends TestCase
@@ -62,10 +64,11 @@ final class ExceptionsTest extends TestCase
         $codes = [];
 
         foreach ($samples as $exception) {
-            self::assertStringStartsWith(\sprintf('[AZ_%d] ', $exception->errorCode), $exception->getMessage());
+            self::assertStringStartsWith(\sprintf('[AZ_%d] ', $exception->errorCode->value), $exception->getMessage());
+            self::assertSame($exception->errorCode->value, $exception->getCode());
             self::assertStringNotContainsString('maria@example.test', $exception->getMessage());
             self::assertStringNotContainsString('secret-token-123', $exception->getMessage());
-            $codes[] = $exception->errorCode;
+            $codes[] = $exception->errorCode->value;
         }
 
         self::assertSame([7340, 7341, 7350, 7351, 7352, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360, 7311, 7320, 7330], $codes);
@@ -81,10 +84,11 @@ final class ExceptionsTest extends TestCase
             AuditFailedException::fromFailures([new \RuntimeException('x')])->errorCode,
         ];
 
-        self::assertSame([7310, 7311, 7320, 7330], $codes);
-        foreach ($codes as $code) {
-            self::assertGreaterThanOrEqual(7300, $code);
-            self::assertLessThanOrEqual(7499, $code);
+        self::assertSame([AzCode::PolicyNotFoundForResourceType, AzCode::PolicyNotFoundByName, AzCode::UnresolvableResource, AzCode::AuditSinkFailed], $codes);
+        self::assertSame('AZ', AzCode::prefix());
+        self::assertSame([7300, 7499], [AzCode::block()->first, AzCode::block()->last]);
+        foreach (AzCode::cases() as $case) {
+            self::assertTrue(AzCode::block()->contains($case->value), $case->name);
         }
     }
 

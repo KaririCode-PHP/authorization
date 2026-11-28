@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Accepted — 2026-10-01 |
+| Status | Accepted — 2026-10-01; the exception bases and codes are amended by ADR-010 (2026-11-27) |
 | Component | kariricode/authorization 4.0 |
 | Standards | Spec V4.3.3 §8.4, §18, §31, E-036, E-040, E-044, E-047 · OWASP ASVS 5.0 10.3.2 |
 | Related | kariricode/contract ADR-005 (cross-cutting contracts, 2.11.0) |

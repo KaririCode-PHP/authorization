@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Authorization\Exception;
 
-use KaririCode\Contract\Exception\NotFound;
+use KaririCode\Exception\NotFoundException;
 
 // ── Unresolvable Resource (7320–7329) ────────────────────────────────
 
@@ -29,15 +29,13 @@ use KaririCode\Contract\Exception\NotFound;
  *
  * @since 4.0.0
  */
-final class UnresolvableResourceException extends AuthorizationException implements NotFound
+final class UnresolvableResourceException extends NotFoundException
 {
-    public const int NOT_FOUND = 7320;
-
     private function __construct(
         public readonly string $resourceType,
         public readonly string $resourceId,
     ) {
-        parent::__construct('Resource could not be resolved.', self::NOT_FOUND);
+        parent::__construct(errorCode: AzCode::UnresolvableResource, message: 'Resource could not be resolved.');
     }
 
     public static function notFound(string $resourceType, string $resourceId): self

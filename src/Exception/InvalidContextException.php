@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Authorization\Exception;
 
-use KaririCode\Contract\Exception\Validation;
+use KaririCode\Exception\ValidationException;
 
 // ── Invalid Context (7340–7349) ──────────────────────────────────────
 
@@ -28,21 +28,20 @@ use KaririCode\Contract\Exception\Validation;
  *
  * @since 4.0.0
  */
-final class InvalidContextException extends AuthorizationException implements Validation
+final class InvalidContextException extends ValidationException
 {
-    public const int EMPTY_ACTION       = 7340;
-    public const int MALFORMED_RESOURCE = 7341;
+    private function __construct(AzCode $code, string $message)
+    {
+        parent::__construct(errorCode: $code, message: $message);
+    }
 
     public static function emptyAction(): self
     {
-        return new self('The action of an authorization request must not be empty.', self::EMPTY_ACTION);
+        return new self(AzCode::EmptyAction, 'The action of an authorization request must not be empty.');
     }
 
     public static function malformedResource(): self
     {
-        return new self(
-            'The resource reference is malformed: its type must be non-empty and must not contain "#".',
-            self::MALFORMED_RESOURCE,
-        );
+        return new self(AzCode::MalformedResource, 'The resource reference is malformed: its type must be non-empty and must not contain "#".');
     }
 }

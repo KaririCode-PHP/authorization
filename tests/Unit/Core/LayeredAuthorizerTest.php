@@ -12,6 +12,7 @@ use KaririCode\Authorization\Core\PolicyRegistry;
 use KaririCode\Authorization\Enum\AccessStrategy;
 use KaririCode\Authorization\Enum\Decision;
 use KaririCode\Authorization\Exception\AuditFailedException;
+use KaririCode\Authorization\Exception\AzCode;
 use KaririCode\Authorization\Exception\InvalidContextException;
 use KaririCode\Authorization\Tests\Support\Fixtures;
 use KaririCode\Authorization\Tests\Support\InMemoryAclLoader;
@@ -186,7 +187,7 @@ final class LayeredAuthorizerTest extends TestCase
             $authorizer->authorize(Fixtures::context());
             self::fail('A grant that could not be audited must not be returned.');
         } catch (AuditFailedException $e) {
-            self::assertSame(AuditFailedException::SINK_FAILED, $e->errorCode);
+            self::assertSame(AzCode::AuditSinkFailed, $e->errorCode);
             self::assertInstanceOf(\RuntimeException::class, $e->getPrevious());
             self::assertCount(1, $e->failures);
         }

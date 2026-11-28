@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Authorization\Tests\Conformance;
 
+use KaririCode\Authorization\Exception\AzCode;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
@@ -101,12 +102,14 @@ final class ArfaConformanceTest extends TestCase
             }
             $families = \array_filter(self::FAMILIES, static fn(string $f): bool => $type->implementsInterface('KaririCode\\Contract\\Exception\\' . $f));
             self::assertCount(1, $families, $fqcn . ' (Spec V4.3.3 §8.4)');
-            foreach ($type->getReflectionConstants() as $constant) {
-                $value = $constant->getValue();
-                self::assertIsInt($value, $fqcn . '::' . $constant->getName());
-                self::assertGreaterThanOrEqual(7300, $value);
-                self::assertLessThanOrEqual(7499, $value);
-            }
+            $base = $type->getParentClass();
+            self::assertNotFalse($base, $fqcn);
+            self::assertSame('KaririCode\\Exception', $base->getNamespaceName(), $fqcn . ' extends a kariricode/exception family base (ADR-010)');
+            self::assertSame([], $type->getReflectionConstants(\ReflectionClassConstant::IS_PUBLIC), $fqcn . ': codes live in AzCode, not in class constants');
+        }
+
+        foreach (AzCode::cases() as $case) {
+            self::assertTrue(AzCode::block()->contains($case->value), 'AzCode::' . $case->name . ' sits in 7300–7499');
         }
     }
 

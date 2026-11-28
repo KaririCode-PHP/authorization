@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Authorization\Exception;
 
-use KaririCode\Contract\Exception\Runtime;
+use KaririCode\Exception\RuntimeException;
 
 // ── Audit Failed (7330–7339) ─────────────────────────────────────────
 
@@ -28,10 +28,8 @@ use KaririCode\Contract\Exception\Runtime;
  *
  * @since 4.0.0
  */
-final class AuditFailedException extends AuthorizationException implements Runtime
+final class AuditFailedException extends RuntimeException
 {
-    public const int SINK_FAILED = 7330;
-
     /**
      * @param non-empty-list<\Throwable> $failures
      */
@@ -39,7 +37,7 @@ final class AuditFailedException extends AuthorizationException implements Runti
     {
         parent::__construct(
             message: \sprintf('Authorization audit failed in %d sink(s); decision withheld.', \count($failures)),
-            errorCode: self::SINK_FAILED,
+            errorCode: AzCode::AuditSinkFailed,
             previous: $failures[0],
         );
     }

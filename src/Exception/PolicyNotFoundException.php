@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Authorization\Exception;
 
-use KaririCode\Contract\Exception\Configuration;
+use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
 
 // ── Policy Not Found (7310–7319) ─────────────────────────────────────
 
@@ -28,18 +28,20 @@ use KaririCode\Contract\Exception\Configuration;
  *
  * @since 4.0.0
  */
-final class PolicyNotFoundException extends AuthorizationException implements Configuration
+final class PolicyNotFoundException extends ConfigurationFailure
 {
-    public const int FOR_RESOURCE_TYPE = 7310;
-    public const int BY_NAME           = 7311;
+    private function __construct(AzCode $code, string $message)
+    {
+        parent::__construct(errorCode: $code, message: $message);
+    }
 
     public static function forResourceType(string $resourceType): self
     {
-        return new self(\sprintf('No policy registered for resource type "%s".', $resourceType), self::FOR_RESOURCE_TYPE);
+        return new self(AzCode::PolicyNotFoundForResourceType, \sprintf('No policy registered for resource type "%s".', $resourceType));
     }
 
     public static function byName(string $policyName): self
     {
-        return new self(\sprintf('Policy "%s" is not registered.', $policyName), self::BY_NAME);
+        return new self(AzCode::PolicyNotFoundByName, \sprintf('Policy "%s" is not registered.', $policyName));
     }
 }
