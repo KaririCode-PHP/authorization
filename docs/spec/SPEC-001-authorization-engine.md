@@ -8,7 +8,7 @@
 | Code quality | KaririCode Specification V4.3.3 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
 | Ecosystem contracts | `kariricode/contract` ^2.11 (`Security\Identity`, `Exception\*`) |
-| Error codes | 7300–7499, messages prefixed `[AZ_73xx]` |
+| Error codes | 7300–7499, prefix AZ (`Exception\AzCode`), as CODE-BLOCKS.md of kariricode/exception registers it; messages prefixed `[AZ_73xx]` |
 | PHP | ^8.4 |
 | Status | Draft for 4.0.0 — revised 2026-10-01 |
 
@@ -86,29 +86,29 @@ FirstApplicable = XACML 3.0 C.8; DenyOverrides = C.2 (default); GrantOverrides =
 
 ## 6. Error Codes and Exception Families
 
-Every concrete exception implements exactly one family of `kariricode/contract` (Spec V4.3.3 §8.4), so an edge maps it without knowing this component.
+Every concrete exception extends the kariricode/exception base of exactly one family of `kariricode/contract` (Spec V4.3.3 §8.4), so an edge maps it without knowing this component; `$errorCode` is its `AzCode` case and `getCode()` the number (ADR-010).
 
-| Code | Exception / factory | Family | HTTP |
-|---|---|---|---|
-| 7300–7309 | reserved (formerly `AccessDeniedException`, removed by ADR-007) | — | — |
-| 7310 | `PolicyNotFoundException::forResourceType()` | Configuration | 500 |
-| 7311 | `PolicyNotFoundException::byName()` | Configuration | 500 |
-| 7320 | `UnresolvableResourceException::notFound()` | NotFound | 404 |
-| 7330 | `AuditFailedException::fromFailures()` | Runtime | 503 |
-| 7340 | `InvalidContextException::emptyAction()` | Validation | 422 |
-| 7341 | `InvalidContextException::malformedResource()` | Validation | 422 |
-| 7350 | `InvalidConfigurationException::emptyBypassRole()` | Configuration | 500 |
-| 7351 | `InvalidConfigurationException::duplicatePolicyName()` | Configuration | 500 |
-| 7352 | `InvalidConfigurationException::emptyResourceType()` | Configuration | 500 |
-| 7353 | `InvalidConfigurationException::emptyComposite()` | Configuration | 500 |
-| 7354 | `InvalidConfigurationException::emptyRoleName()` | Configuration | 500 |
-| 7355 | `InvalidConfigurationException::selfInheritance()` | Configuration | 500 |
-| 7356 | `InvalidConfigurationException::roleCycle()` | Configuration | 500 |
-| 7357 | `InvalidConfigurationException::emptyRequirement()` | Configuration | 500 |
-| 7358 | `InvalidConfigurationException::malformedPermission()` | Configuration | 500 |
-| 7359 | `InvalidConfigurationException::emptyAclSubject()` | Configuration | 500 |
-| 7360 | `InvalidConfigurationException::emptyPolicyName()` | Configuration | 500 |
-| 7361–7499 | reserved | — | — |
+| Code | `AzCode` case | Exception / factory | Family | HTTP |
+|---|---|---|---|---|
+| 7300–7309 | — | reserved (formerly `AccessDeniedException`, removed by ADR-007) | — | — |
+| 7310 | `PolicyNotFoundForResourceType` | `PolicyNotFoundException::forResourceType()` | Configuration | 500 |
+| 7311 | `PolicyNotFoundByName` | `PolicyNotFoundException::byName()` | Configuration | 500 |
+| 7320 | `UnresolvableResource` | `UnresolvableResourceException::notFound()` | NotFound | 404 |
+| 7330 | `AuditSinkFailed` | `AuditFailedException::fromFailures()` | Runtime | 503 |
+| 7340 | `EmptyAction` | `InvalidContextException::emptyAction()` | Validation | 422 |
+| 7341 | `MalformedResource` | `InvalidContextException::malformedResource()` | Validation | 422 |
+| 7350 | `EmptyBypassRole` | `InvalidConfigurationException::emptyBypassRole()` | Configuration | 500 |
+| 7351 | `DuplicatePolicyName` | `InvalidConfigurationException::duplicatePolicyName()` | Configuration | 500 |
+| 7352 | `EmptyResourceType` | `InvalidConfigurationException::emptyResourceType()` | Configuration | 500 |
+| 7353 | `EmptyComposite` | `InvalidConfigurationException::emptyComposite()` | Configuration | 500 |
+| 7354 | `EmptyRoleName` | `InvalidConfigurationException::emptyRoleName()` | Configuration | 500 |
+| 7355 | `SelfInheritance` | `InvalidConfigurationException::selfInheritance()` | Configuration | 500 |
+| 7356 | `RoleCycle` | `InvalidConfigurationException::roleCycle()` | Configuration | 500 |
+| 7357 | `EmptyRequirement` | `InvalidConfigurationException::emptyRequirement()` | Configuration | 500 |
+| 7358 | `MalformedPermission` | `InvalidConfigurationException::malformedPermission()` | Configuration | 500 |
+| 7359 | `EmptyAclSubject` | `InvalidConfigurationException::emptyAclSubject()` | Configuration | 500 |
+| 7360 | `EmptyPolicyName` | `InvalidConfigurationException::emptyPolicyName()` | Configuration | 500 |
+| 7361–7499 | — | reserved | — | — |
 
 Every message starts with `[AZ_73xx]` (ecosystem convention, as `[DF_51xx]`, `[RL_83xx]`, `[CB_71xx]`); exceptions are raised through named factories only. Messages never echo request-derived values (E-047): `UnresolvableResourceException` keeps the identifier in `$resourceType`/`$resourceId`; configuration identifiers defined in code (policy, role or permission names) may appear in configuration errors.
 
@@ -157,25 +157,25 @@ Threat model: `docs/security/THREAT-MODEL.md` (Spec V4.3.3 §24).
 
 ## 10. Quality Gate (Spec V4.3.3 §29.1)
 
-Toolchain and rationale: ADR-008. Measured results and open release items: `docs/quality/QD-V433-COMPLIANCE.md`.
+Toolchain and rationale: ADR-008 and ADR-009. Measured results and open release items: `docs/quality/QD-V433-COMPLIANCE.md`.
 
-| Check | Command | Criterion | Result (2026-10-02, PHP 8.4.26) |
+| Check | Command | Criterion | Result (2026-11-27, PHP 8.4.28) |
 |---|---|---|---|
-| Static analysis | `composer phpstan` | level max, 0 errors | 0 errors (src, tests, tools) |
+| Static analysis | `composer phpstan` | level max, 0 errors; cognitive ≤ 15 | 0 errors (src, tests, tools) |
 | Code style | `composer cs-check` | PER Coding Style | clean (`@PER-CS3x0`; the spec pins 3.1) |
-| Complexity | `composer complexity` | §13 budgets, §30 named arguments | AST: cyclomatic max 8, cognitive max 9, nesting max 3, parameters max 4; 0 positional 3+ calls |
-| Tests | `composer test` | 100% green | 111 tests |
-| Conformance | `composer test-conformance` | all §29.2 rules | 13 rule groups, green |
-| Type coverage | `composer psalm` | strict, 0 errors | 0 errors (99.9% inferred; identity claims are `mixed` by contract) |
-| Security | `composer security` | §24 | valid manifest, 0 advisories, 0 secrets, fail-closed group green |
-| Mutation | `composer infection` | MSI ≥ 80% | 335 mutants, MSI 97.9%, 7 equivalent escapes documented |
-| SBOM | `composer sbom` | CycloneDX 1.5 | 109 components |
+| Complexity | `composer complexity`, `composer test-conformance` | §13 budgets, §30 named arguments | 162 methods within cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4; 0 positional 3+ calls |
+| Tests | `composer test` | 100% green | 129 tests (unit 111, integration 1, conformance 17) |
+| Conformance | `composer test-conformance` | all §29.2 rules | 17 tests, green |
+| Type coverage | `composer psalm` | strict, 0 errors | 0 errors (99.89% inferred; identity claims are `mixed` by contract) |
+| Security | `composer security` | §24 | valid manifest, 0 advisories in either lock, 0 secrets, fail-closed group green |
+| Mutation | `composer mutation` | MSI ≥ 80% | 366 mutants, MSI 88.8%, covered MSI 98.5%; 5 equivalent escapes documented |
+| SBOM | `composer sbom` | CycloneDX 1.5 | 2 runtime and 105 development components |
 
-Gates G4, G5 and the exception-family rule are enforced by `tests/Conformance`. Open release items (§24, §32): committed `composer.lock`, first green CI run and signed tag — all after `kariricode/contract` 2.11.0 is published.
+Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conformance`. Open release item (§24, §32): the first green CI run; the signed tag is tracked in the QD.
 
 ## 11. Enum Justification (E-003)
 
-`Decision`, `AccessStrategy` and `Effect` are **pure**: none is persisted or sent over a wire protocol. Configuration files referencing a strategy by name resolve it with `constant(AccessStrategy::class . '::' . $name)`.
+`Decision`, `AccessStrategy` and `Effect` are **pure**: none is persisted or sent over a wire protocol. `AzCode` is int-backed, because kariricode/exception's `ErrorCode` extends `BackedEnum`; its values are the error codes logs and edges read (ADR-010). Configuration files referencing a strategy by name resolve it with `constant(AccessStrategy::class . '::' . $name)`.
 
 ## 12. File Inventory
 
@@ -187,7 +187,7 @@ Gates G4, G5 and the exception-family rule are enforced by `tests/Conformance`. 
 | `src/Core` | 4 | LayeredAuthorizer, FallbackLayers, PolicyRegistry, RoleHierarchy |
 | `src/Enum` | 3 | Decision, AccessStrategy, Effect |
 | `src/Event` | 4 | AuthorizationDecided, AccessGranted, AccessDenied, AccessBypassed |
-| `src/Exception` | 6 | AuthorizationException (base), PolicyNotFound-, UnresolvableResource-, AuditFailed-, InvalidContext-, InvalidConfigurationException |
+| `src/Exception` | 6 | AzCode (the code table), PolicyNotFound-, UnresolvableResource-, AuditFailed-, InvalidContext-, InvalidConfigurationException, on the kariricode/exception bases |
 | `src/Integration` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
 | `src/Policy` | 4 | AbstractPolicy, CompositePolicy, AlwaysGrantPolicy, AlwaysDenyPolicy |
 | `src/ValueObject` | 7 | AuthorizationContext, AuthorizationResult, ResourceIdentifier, Permission, Role, AclEntry, PolicyDescriptor |
@@ -199,7 +199,8 @@ Gates G4, G5 and the exception-family rule are enforced by `tests/Conformance`. 
 
 | Dependency | Coupling | Note |
 |---|---|---|
-| `kariricode/contract` ^2.11 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime}` | the only runtime dependency (Spec V4.3.3 §31); 2.11.0 not yet on Packagist |
+| `kariricode/contract` ^2.11 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation}` | runtime dependency (Spec V4.3.3 §31) |
+| `kariricode/exception` ^2.0.2 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010) |
 | `kariricode/authenticator` | none at compile time | produces the `Identity` this component consumes |
 | `Contract\Context\ContextStorage` | none at compile time | the edge reads `find(Identity::class)` and passes it to `can()` |
 | Logging / PSR-3, events / PSR-14, cache / PSR-16 | closures passed to the bridges | no type imported |
@@ -218,6 +219,7 @@ No benchmarks exist; no latency figures are claimed. Per decision: one `appliesT
 | 2026-09-29 | Deep review: distinct combining algorithms, fail-closed audit, opt-in bypass, typed resources, immutable registries, measured gate |
 | 2026-10-01 | Spec V4.3.3 and contract 2.11: `Contract\Security\Identity`, exception families, `AccessDeniedException` removed, `#[RequiresScope]`, `extra.kariricode`, PER-CS 3.x, mutation testing, threat model |
 | 2026-10-02 | Ecosystem V4.3.3 conventions: named factories only (`InvalidContextException`, `InvalidConfigurationException`), `[AZ_73xx]` prefixes, canonical docblocks, AST complexity with cognitive and named-argument checks, secret scan, SBOM, SHA-pinned CI, CONTRIBUTING, SECURITY, QD report (ADR-008) |
+| 2026-11-27 | Toolchain through KaririCode Devkit, committed lock (ADR-009); exceptions on the kariricode/exception bases with the codes in `AzCode` (ADR-010) |
 
 ## 16. References
 

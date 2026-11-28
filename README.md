@@ -22,15 +22,7 @@ This component fixes the order once:
 composer require kariricode/authorization
 ```
 
-The only runtime dependency is `kariricode/contract` ^2.11. Version 2.11.0 is not yet published on Packagist; until it is, point Composer at your copy of the contract package:
-
-```json
-{
-    "repositories": [
-        { "type": "path", "url": "../kariricode-contract" }
-    ]
-}
-```
+The runtime dependencies are `kariricode/contract` ^2.11 and `kariricode/exception` ^2.0.2 (the exception bases and the code table).
 
 ## 3. Quick Start
 
@@ -191,7 +183,7 @@ Attributes are metadata; the host's middleware enforces them through `Authorizer
 | 7340–7341 | `InvalidContextException` (empty action, malformed resource reference) | Validation | 422 |
 | 7350–7360 | `InvalidConfigurationException` (bypass role, policy names, role hierarchy, requirement lists…) | Configuration | 500 |
 
-Denials are not exceptions: `AuthorizationResult` carries them and the edge maps them (403 in HTTP). Exceptions come from named factories, implement one kariricode/contract family and start their message with `[AZ_73xx]`; messages never echo request data (Spec V4.3.3 E-047). `$reason` on a result is for the audit log only (ASVS 5.0 16.5.1). The full table is in SPEC-001 §6.
+Denials are not exceptions: `AuthorizationResult` carries them and the edge maps them (403 in HTTP). Exceptions come from named factories, extend the kariricode/exception base of one kariricode/contract family, carry an `AzCode` case in `$errorCode` (block 7300–7499, prefix AZ, as CODE-BLOCKS.md of kariricode/exception registers it) and start their message with `[AZ_73xx]`; messages never echo request data (Spec V4.3.3 E-047, ADR-010). `$reason` on a result is for the audit log only (ASVS 5.0 16.5.1). The full table is in SPEC-001 §6.
 
 ## 10. Ecosystem Position
 
@@ -214,17 +206,19 @@ The authorizer takes the identity as a parameter; the edge (router, http, grpc) 
 | `Configuration/` | 1 | AuthorizerConfiguration |
 | `Enum/` | 3 | Decision, AccessStrategy, Effect |
 | `Event/` | 4 | AuthorizationDecided, AccessGranted, AccessDenied, AccessBypassed |
-| `Exception/` | 6 | base + five exceptions, one contract family each |
+| `Exception/` | 6 | `AzCode` + five exceptions on the kariricode/exception bases, one contract family each |
 | `Integration/` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
 | `Attribute/` | 5 | RequiresPermission, RequiresRole, RequiresScope, RequiresPolicy, RequirementList |
 
-46 source files, 124 tests. Decisions: `docs/adr/ADR-001` … `ADR-008`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V433-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
+46 source files, 128 tests. Decisions: `docs/adr/ADR-001` … `ADR-010`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V433-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
 
-Quality gate (Spec V4.3.3 §29.1, toolchain in ADR-008):
+Quality gate (Spec V4.3.3 §29.1, toolchain in ADR-009):
 
 ```bash
-composer quality           # cs-check, phpstan (max), psalm (1), complexity, test, test-conformance, security
-composer infection         # MSI ≥ 80% (needs pcov or Xdebug)
+composer install           # the runtime, from composer.lock
+kcode init                 # the toolchain pinned in devkit.php, into .kcode/
+composer check             # cs-check, phpstan (max), psalm (1), complexity, the three suites, mutation (needs pcov or Xdebug)
+composer security          # validate, audit of both locks, secret scan, fail-closed suite
 composer sbom              # CycloneDX 1.5 SBOM from composer.lock
 ```
 

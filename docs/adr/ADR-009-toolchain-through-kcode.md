@@ -29,7 +29,7 @@ Both reasons are gone. kcode 1.2.x runs the configs a component commits when `de
 | Error-code range | `AZ-7300–7499` | `AZ 7300–7499`, as the other components write it |
 | Test suites | `Unit`, `Integration`, `Conformance` | `unit`, `integration`, `conformance` |
 
-Infection 0.29.14 is the release kcode pairs with PHPUnit 12, as in kariricode/property-inspector. CI installs kcode by version and SHA-256, runs the gates on PHP 8.4, then the suites on PHP 8.5 with the lowest versions the constraints allow; actions are pinned by commit SHA and pull requests run dependency review.
+Infection 0.29.14 is on the line kcode suggests (`^0.29`), as in kariricode/property-inspector. CI installs kcode by version and SHA-256, runs the gates on PHP 8.4, then the suites on PHP 8.5 with the lowest versions the constraints allow; actions are pinned by commit SHA and pull requests run dependency review.
 
 ## Alternatives Considered
 

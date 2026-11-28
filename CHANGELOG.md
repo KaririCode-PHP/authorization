@@ -3,19 +3,22 @@
 All notable changes to `kariricode/authorization` are documented here.
 The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — target 4.0.0
+## [Unreleased]
+
+## [4.0.0] — 2026-11-27
 
 > **Consolidation note.** Earlier drafts of this file listed 4.0.1 and 4.0.2 as patch releases although they contained backward-incompatible changes. SemVer 2.0.0 §8 requires a major increment for those, so every review iteration is folded into the first 4.0.0 release. None of these versions has been tagged.
 
 ### Changed — breaking
 
-- **Ecosystem contracts (ADR-007).** The component requires `kariricode/contract` ^2.11 and no longer `kariricode/authenticator`; every signature types against `KaririCode\Contract\Security\Identity` (`subject`, `roles`, `scopes`, `claims`). The authenticator's former `ValueObject\Identity` (`id`, `tenantId`) no longer exists.
+- **Ecosystem contracts (ADR-007).** The component requires `kariricode/contract` ^2.11 and `kariricode/exception` ^2.0.2, and no longer `kariricode/authenticator`; every signature types against `KaririCode\Contract\Security\Identity` (`subject`, `roles`, `scopes`, `claims`). The authenticator's former `ValueObject\Identity` (`id`, `tenantId`) no longer exists.
 - `AccessDeniedException` is removed: a denial is an `AuthorizationResult`, and the edge maps it to its transport (Spec V4.3.3 §8; no contract family maps to 403). Codes 7300–7309 stay reserved.
 - `AuthorizationContext::getAttribute()` is `attribute()` (Spec V4.3.3 §18 bans accessors; mirrors `Identity::claim()`).
 - `AclEntry::$identityId` is `$subject`.
 - `UnresolvableResourceException::ownershipRequired()` (7321) is removed; the remaining factory has a generic message.
 - `composer.json` metadata moves to `extra.kariricode.{arfa, asvs, spec, error-code-range}` (Spec V4.3.3 §4, E-044).
 - Invalid input raises `InvalidContextException` and inconsistent setup `InvalidConfigurationException` instead of `\InvalidArgumentException`.
+- **Exceptions on the kariricode/exception bases (ADR-010).** The five exceptions extend the kariricode/exception 2.0 base of their family; the codes are `AzCode` cases in block 7300–7499 (prefix AZ), as CODE-BLOCKS.md of kariricode/exception registers it. `$errorCode` is the `AzCode` case, where it was the integer; `getCode()` returns the integer. The abstract `AuthorizationException` and the code constants are removed; the SPL parent follows the family.
 - `AuthorizationManager` is now `Core\LayeredAuthorizer(policies, audit, fallback, configuration)`: Spec §29.2 forbids "Manager" names and §13 caps parameters at four. RBAC/ACL loaders move to `Core\FallbackLayers`; strategy and bypass role to `Configuration\AuthorizerConfiguration`.
 - Namespaces `Guard\` → `Core\` and `Bridge\` → `Integration\` (Spec §31 project structure).
 - The audit logger is required. `recordDecision(context, result)` and `recordBypass(context, result, bypassRole)`; the never-passed `$requestId` is replaced by `AuthorizationContext::$correlationId`.
@@ -31,13 +34,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 ### Added
 
 - Ecosystem V4.3.3 conventions (ADR-008): `InvalidContextException` (Validation, 7340–7349) and `InvalidConfigurationException` (Configuration, 7350–7369) replace every `throw new \InvalidArgumentException`; all throw sites use named factories; messages start with `[AZ_73xx]`; every type docblock states role, preconditions, thread-safety, side effects, example, references and `@since`; named arguments at every call with three or more arguments.
-- Toolchain: AST complexity with cognitive complexity and the named-argument rule (`tools/complexity.php`), secret scan with self-test, CycloneDX 1.5 SBOM, SHA-pinned CI workflow, `composer validate --strict` in `composer security`; `CONTRIBUTING.md`, `SECURITY.md`, `docs/quality/QD-V433-COMPLIANCE.md`, ADR-008.
+- Toolchain through KaririCode Devkit with the root configs (ADR-009): the ecosystem `tools/complexity.php`, cognitive complexity through PHPStan, the named-argument rule in the conformance suite, secret scan with self-test, CycloneDX 1.5 SBOM, SHA-pinned CI with the suites also on PHP 8.5 and the lowest dependencies, `composer validate --strict` and the audit of both locks in `composer security`; `composer.lock` committed; `CONTRIBUTING.md`, `SECURITY.md`, `docs/quality/QD-V433-COMPLIANCE.md`, ADR-008, ADR-009.
+- `Exception\AzCode`, the code table, checked against the registry by `CodeBlockRegistryTest`.
 - `#[RequiresScope]`: OAuth scope requirements next to permissions (OWASP ASVS 5.0 10.3.2).
 - Each exception implements one `kariricode/contract` family: `PolicyNotFoundException` → Configuration, `UnresolvableResourceException` → NotFound, `AuditFailedException` → Runtime (Spec V4.3.3 §8.4).
 - `LoggingBridge` logs `actor.anonymous` and reads the tenant from a configurable claim (`tenant_id` by default).
 - `Exception\AuditFailedException` (7330), `Event\AccessBypassed`, `Configuration\AuthorizerConfiguration`, `Core\FallbackLayers`.
 - `ResourceIdentifier::parse()`, `fromOwner()`, `SEPARATOR`; `AuthorizationContext::hasAttribute()` and `$correlationId`; `RoleHierarchy::satisfies()`; `PolicyDescriptor::GLOBAL`.
-- Typed error-code constants on every exception; `#[\Override]` on every implementing method.
+- `#[\Override]` on every implementing method.
 - Test suites: unit, integration and conformance (124 tests), including the combining-algorithm truth table, a `fail-closed` group, contract-family, accessor, docblock and supply-chain checks.
 - Tooling for the Spec V4.3.3 §29.1 gate: PHPStan level max, Psalm errorLevel 1, PER Coding Style, the AST analyzer in `tools/`, mutation testing with Infection (MSI ≥ 80%).
 - ADR-005 (fail-closed audit), ADR-006 (opt-in role bypass), ADR-007 (ecosystem contracts); threat model (`docs/security/THREAT-MODEL.md`, Spec §24); SPEC-001 rewritten.
