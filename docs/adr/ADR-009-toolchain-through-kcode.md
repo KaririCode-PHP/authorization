@@ -11,7 +11,7 @@
 
 ADR-008 adopted the toolchain the sibling components used at the time: the tools in `require-dev`, a package-local `ComplexityAnalyzer` that measured cyclomatic and cognitive complexity, nesting, parameters and §30 named arguments, and a lock file that waited for kariricode/contract 2.11.0 on Packagist. It rejected KaririCode Devkit as the only toolchain because kcode then generated its configs under `.kcode/` instead of the root files §31 keeps.
 
-Both reasons are gone. kcode 1.2.x runs the configs a component commits when `devkit.php` sets `'root_configs' => true`, and installs the versions it pins into `.kcode/` with a lock of its own; kariricode/router, exception, async-primitives, circuit-breaker, rate-limiter, dependency-injection and the transport packages run their gates this way and share one `kcode complexity`. kariricode/contract 2.11.0 and 2.12.x are on Packagist.
+Both reasons are gone. kcode 1.2.x runs the configs a component commits when `devkit.php` sets `'root_configs' => true`, and installs the versions it pins into `.kcode/` with a lock of its own; kariricode/router, exception, async-primitives, circuit-breaker, rate-limiter, dependency-injection and the transport packages run their gates this way and share one `tools/complexity.php`. kariricode/contract 2.11.0 and 2.12.x are on Packagist.
 
 ## Decision
 
