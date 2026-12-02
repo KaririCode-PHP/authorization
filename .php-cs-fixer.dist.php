@@ -6,7 +6,7 @@ declare(strict_types=1);
 // php-cs-fixer ships @PER-CS3x0) plus the ecosystem conventions.
 
 $finder = PhpCsFixer\Finder::create()
-    ->in([__DIR__ . '/src', __DIR__ . '/tests', __DIR__ . '/tools']);
+    ->in([__DIR__ . '/src', __DIR__ . '/tests']);
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)

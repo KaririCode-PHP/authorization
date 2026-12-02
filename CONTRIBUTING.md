@@ -10,13 +10,13 @@ composer security    # validate, audit of both locks, secret scan, fail-closed s
 composer sbom        # CycloneDX 1.5 SBOM from composer.lock
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install 1.2.2 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug.
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install 1.3.1 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug.
 
 ## Gates (KaririCode Spec V4.3.3 §29.1)
 
 | Script | Passes when |
 |---|---|
-| `composer phpstan` | level max on src, tests and tools, 0 errors, cognitive complexity ≤ 15 per method |
+| `composer phpstan` | level max on src and tests, 0 errors, cognitive complexity ≤ 15 per method |
 | `composer psalm` | level 1, 0 errors |
 | `composer cs-check` | no file to fix (PER Coding Style; `@PER-CS3x0`) |
 | `composer complexity` | cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 (`tools/complexity-baseline.json` may only shrink) |

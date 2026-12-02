@@ -7,6 +7,12 @@
 | Date | 2026-11-27 |
 | Status | **PASS** — every automated gate passes locally and in CI run [46091023022](https://github.com/KaririCode-PHP/authorization/actions/runs/46091023022) at `830610f` |
 
+Toolchain amended 2026-12-02: the complexity check, the secret scan and
+the SBOM run from KaririCode Devkit 1.3.1 (`kcode complexity`,
+`kcode secret:scan` with its self-test, `kcode sbom`), and CI pins kcode
+1.3.1 by version and SHA-256. The copies in `tools/` are gone; the tool
+versions pinned in `devkit.php` do not change.
+
 ## 1. Automated Gates (§29.1)
 
 Measured locally on PHP 8.4.28 with pcov, through KaririCode Devkit 1.2.2 with the root configs (ADR-009), against kariricode/contract 2.12.1 and kariricode/exception 2.0.2 from Packagist. The suites also pass with the lowest versions the constraints allow (kariricode/contract 2.11.0) on PHP 8.4; CI runs them on PHP 8.5.
