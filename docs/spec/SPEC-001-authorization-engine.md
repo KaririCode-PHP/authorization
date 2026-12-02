@@ -193,7 +193,7 @@ Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conforma
 | `src/ValueObject` | 7 | AuthorizationContext, AuthorizationResult, ResourceIdentifier, Permission, Role, AclEntry, PolicyDescriptor |
 | **src total** | **46** | ≈ 3.4k lines (docblocks included) |
 | `tests` | 19 | Unit, Integration, Conformance, Support — 124 tests |
-| `tools` | 4 | AST complexity analyzer, secret scan, SBOM generator (dev only) |
+| `tools` | 1 | the complexity baseline `kcode complexity` reads (dev only) |
 
 ## 13. Ecosystem Integration
 

@@ -19,7 +19,7 @@ Both reasons are gone. kcode 1.2.x runs the configs a component commits when `de
 |---|---|---|
 | Tools | `require-dev` | `devkit.php`: PHPUnit 12.5.37, PHPStan 2.3.7 with tomasvotruba/cognitive-complexity 1.2.0, Psalm 6.19.1, PHP-CS-Fixer 3.95.27, Infection 0.29.14; no `require-dev` |
 | Cyclomatic, nesting, parameters | `ComplexityAnalyzer` | the ecosystem's `kcode complexity` over `src`; constructors of readonly classes whose parameters are all promoted stay exempt; the baseline is empty |
-| Cognitive complexity | `ComplexityAnalyzer` | the PHPStan rule, over `src`, `tests` and `tools` |
+| Cognitive complexity | `ComplexityAnalyzer` | the PHPStan rule, over `src` and `tests` |
 | Named arguments (§30) | `ComplexityAnalyzer` | the conformance suite, with the same rule: a method call, static call or `new` with three or more arguments names them, spreads aside |
 | Mutation testing | `composer infection` | `composer mutation`, every thread: the suites keep no state outside the process |
 | `composer security` | validate, audit, secret scan with self-test, fail-closed group | the same, auditing both the runtime lock and `.kcode/composer.lock` |
