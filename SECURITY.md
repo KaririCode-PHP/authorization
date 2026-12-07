@@ -12,4 +12,22 @@ Security-relevant behaviour of this package:
 - denials are results, not exceptions; exception messages never echo request data (Spec V4.3.3 E-047);
 - OAuth scopes can be required next to permissions (OWASP ASVS 5.0 10.3.2).
 
+## ASVS 5.0 requirement map
+
+The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so each row names what the package does toward a requirement and what stays with the application. Requirement texts: [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).
+
+| Requirement | Level | What the package does | Left to the application | Evidence |
+|---|---|---|---|---|
+| V8.1.1 authorization documentation | 1 | `PolicyRegistry::descriptors()` lists every policy with its resource type; the threat model documents the decision pipeline | write down which permission, role or policy each function and data item needs | `descriptorsListEveryRegistration`, [THREAT-MODEL.md](docs/security/THREAT-MODEL.md) |
+| V8.2.1 function-level access | 1 | `#[RequiresPermission]`, `#[RequiresRole]` and `#[RequiresPolicy]` declare what a handler needs, with empty sets rejected; `LayeredAuthorizer` denies whatever no stage grants | have the middleware read the attributes and ask the authorizer on every handler | `nothingDecidingMeansImplicitDeny`, `attributesAreReadableThroughReflection`, `anEmptyPermissionSetWouldPassVacuouslyAndIsRejected` |
+| V8.2.2 data-specific access (IDOR, BOLA) | 1 | decisions take the resource (`ResourceIdentifier` or `ResourceOwner`); policies run before RBAC and ACL, and a policy denial is terminal, so no role grant overrides an ownership rule; malformed references are rejected | write the ownership policies and pass the resource on every call | `aPolicyDenyIsTerminalEvenWhenRbacWouldGrant`, `aMalformedResourceReferenceIsRejected` |
+| V8.3.1 trusted service layer | 1 | decides on the server, over the `Identity` the authenticator produced | build ABAC attributes from server-side data, never copy them from the request | [THREAT-MODEL.md](docs/security/THREAT-MODEL.md), residual risks |
+| V8.4.1 cross-tenant controls | 2 | role lookups take the tenant (`RoleLoader::loadByName()`); global policies, such as a tenant boundary, run for every resource type; the role bypass is off unless configured and never applies to anonymous callers | write the tenant-boundary policy; scope cache keys by tenant (`CacheBridge`) | `resolutionIsTypeSpecificFirstThenGlobalFilteredAndDeduplicated`, `aRealisticSaasScenarioProducesTheExpectedDecisionsAndTrail`, `theRoleBypassIsDisabledByDefault`, `anAnonymousCallerNeverBypassesEvenIfItReportsTheRole` |
+| V10.3.2 delegated authorization (scopes) | 2 | `#[RequiresScope]` declares token scopes that are all required next to the permission | check the token's `scope` claim in the middleware | `scopesAreAllRequiredAndNeverEmpty` |
+| V16.2.1, V16.2.2 log metadata | 2 | `LoggingBridge` records who, what, where and when: subject, tenant, action, resource, decision, policy, reason, correlation id and a timestamp with its UTC offset | — | `logRecordsCarryWhoWhatWhereWhenAtTheRightLevel`, `bypassRecordsCarryTheFullLogSchema` |
+| V16.2.5 sensitive data in logs | 2 | the record holds the fields above only: no ABAC attributes and no claim but the tenant | keep `authz.reason` away from end users | `LoggingBridge::fields()` |
+| V16.3.2 failed authorization logged | 2 | every decision is audited before it is returned, denials and bypasses at warning, grants at info (also the level 3 wording: all decisions) | wire an audit sink | `aPolicyGrantIsReturnedAndAudited`, `anOptInBypassSkipsPoliciesAndIsAuditedAsBypass` |
+| V16.5.1 generic error messages | 2 | denials are results, not exceptions; exception messages carry no request data (E-047) | answer the client with a generic 403 | `everyMessageCarriesItsCodePrefixAndNoRequestData`, `aResourceIdentifierNeverReachesTheMessage` |
+| V16.5.3 fail securely | 2 | an audit failure withholds the decision; exceptions from policies and loaders propagate; no `catch` fails open | answer `AuditFailedException` with 503 and alert | `anAuditFailureWithholdsTheDecision`, `anAuditFailureOnTheBypassPathAlsoFailsClosed`, `throwSitesUseNamedFactoriesAndNoCatchFailsOpen` |
+
 Threat model: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [docs/quality/QD-V433-COMPLIANCE.md](docs/quality/QD-V433-COMPLIANCE.md).
