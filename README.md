@@ -1,10 +1,37 @@
 # KaririCode Authorization
 
-Layered authorization for PHP 8.4: policies combined with XACML-aligned algorithms, RBAC and ACL fallbacks, a role hierarchy, OAuth scope requirements, and an audit trail that fails closed.
+[![CI](https://github.com/KaririCode-PHP/authorization/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/authorization/actions/workflows/ci.yml)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
 
-`ARFA 1.3 · Level 1` · `Spec V4.3.3` · `OWASP ASVS 5.0 · Level 2` · `kariricode/contract ^2.11` · `PHP ^8.4` · `MIT`
+Policies with XACML-aligned combining algorithms, RBAC, ACL and a fail-closed audit trail.
 
-## 1. Why
+## Contents
+
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Writing policies](#writing-policies)
+- [Combining algorithms](#combining-algorithms)
+- [RBAC, role hierarchy and ACL](#rbac-role-hierarchy-and-acl)
+- [Audit trail and events](#audit-trail-and-events)
+- [Declarative attributes](#declarative-attributes)
+- [Configuration](#configuration)
+- [Architecture](#architecture)
+- [Ecosystem](#ecosystem)
+- [Errors](#errors)
+- [Conformance](#conformance)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+## Overview
 
 Most frameworks give you one model — Laravel Gates/Policies, Symfony Voters — and leave the interaction between contextual rules, roles and per-object grants to each application. That interaction is where broken object-level authorization comes from: a broad role grant silently overriding an ownership rule.
 
@@ -16,7 +43,13 @@ This component fixes the order once:
 - **Audited or not at all.** Every decision is recorded before it is returned; if the audit sink fails, the decision is withheld.
 - **One ecosystem identity.** It types against `KaririCode\Contract\Security\Identity`, not against any sibling component.
 
-## 2. Installation
+## Requirements
+
+- PHP ^8.4
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.11
+- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.0.2
+
+## Installation
 
 ```bash
 composer require kariricode/authorization
@@ -24,7 +57,7 @@ composer require kariricode/authorization
 
 The runtime dependencies are `kariricode/contract` ^2.11 and `kariricode/exception` ^2.0.2 (the exception bases and the code table).
 
-## 3. Quick Start
+## Usage
 
 ```php
 use KaririCode\Authorization\Core\LayeredAuthorizer;
@@ -46,7 +79,7 @@ if (!$authorizer->can($identity, 'post.delete', 'post#' . $postId, ['authorId' =
 
 `can()` returns a bool; `check()` returns the full `AuthorizationResult`; `authorize()` takes a prepared `AuthorizationContext` (use it for correlation ids and a fixed evaluation instant). Anonymous callers are identities too (`isAnonymous()`): they get only what a policy explicitly grants.
 
-## 4. Writing Policies
+## Writing policies
 
 Extend `AbstractPolicy`. Return a verdict for the actions you govern and `abstain()` for everything else — an abstention lets RBAC/ACL decide, a denial does not.
 
@@ -93,7 +126,7 @@ final readonly class Post implements ResourceOwner
 }
 ```
 
-## 5. Combining Algorithms
+## Combining algorithms
 
 `AccessStrategy` controls how the verdicts of all applicable policies are combined. Non-applicable policies never vote.
 
@@ -116,7 +149,7 @@ $approval = new CompositePolicy([new TwoPersonRulePolicy(), new AmountLimitPolic
 $registry = new PolicyRegistry()->withTypePolicy('invoice', $approval);
 ```
 
-## 6. RBAC, Role Hierarchy and ACL
+## RBAC, role hierarchy and ACL
 
 RBAC and ACL run only when the policy stage abstains. Provide your loaders through `FallbackLayers`:
 
@@ -140,7 +173,7 @@ $authorizer = new LayeredAuthorizer(
 - ACL entries are keyed by `Identity::$subject`; `AclLoader::hasAclPermission()` receives the evaluation instant, so expiry is deterministic. With several token issuers, make subjects unique across them (ASVS 5.0 10.3.3).
 - Cached permissions delay revocation — keep TTLs short and evict on change (ASVS 5.0 8.3.2). `CacheBridge` adapts any cache through closures.
 
-## 7. Audit Trail and Events
+## Audit trail and events
 
 ```php
 use KaririCode\Authorization\Integration\CompositeAuthorizationAuditLogger;
@@ -156,7 +189,7 @@ $audit = new CompositeAuthorizationAuditLogger(
 - Events carry the full context and result: `AuthorizationDecided` (every decision), `AccessGranted`, `AccessDenied`, and `AccessBypassed` (alert on it).
 - Audit failures fail closed: `AuditFailedException` (7330, family `Runtime`) — the edge answers 503; alert on it. See ADR-005 for the availability trade-off.
 
-## 8. Declarative Attributes
+## Declarative attributes
 
 ```php
 #[RequiresPermission('post.create')]
@@ -173,29 +206,21 @@ public function publish(Request $request, string $id): Response {}
 
 Attributes are metadata; the host's middleware enforces them through `Authorizer` and `Identity`. `#[RequiresScope]` requires every listed scope from the access token (`hasAllScopes()`): scopes are delegated authorization and act as a ceiling next to the user's permissions (ASVS 5.0 10.3.2). Empty requirement lists are rejected when instantiated — an empty `requireAll` set would pass vacuously.
 
-## 9. Error Codes
+## Configuration
 
-| Codes | Exception | Contract family | HTTP |
-|---|---|---|---|
-| 7310–7311 | `PolicyNotFoundException` | Configuration | 500 |
-| 7320 | `UnresolvableResourceException` | NotFound | 404 |
-| 7330 | `AuditFailedException` | Runtime | 503 |
-| 7340–7341 | `InvalidContextException` (empty action, malformed resource reference) | Validation | 422 |
-| 7350–7360 | `InvalidConfigurationException` (bypass role, policy names, role hierarchy, requirement lists…) | Configuration | 500 |
+```php
+use KaririCode\Authorization\Configuration\AuthorizerConfiguration;
+use KaririCode\Authorization\Enum\AccessStrategy;
 
-Denials are not exceptions: `AuthorizationResult` carries them and the edge maps them (403 in HTTP). Exceptions come from named factories, extend the kariricode/exception base of one kariricode/contract family, carry an `AzCode` case in `$errorCode` (block 7300–7499, prefix AZ, as CODE-BLOCKS.md of kariricode/exception registers it) and start their message with `[AZ_73xx]`; messages never echo request data (Spec V4.3.3 E-047, ADR-010). `$reason` on a result is for the audit log only (ASVS 5.0 16.5.1). The full table is in SPEC-001 §6.
-
-## 10. Ecosystem Position
-
-```
-kariricode/authenticator ──implements──▶ Contract\Security\Identity ◀──types against── kariricode/authorization
-                                                    ▲                                            │
-                         ContextStorage::find(Identity::class)  (edge)              closures ──▶ logging · events · cache
+$configuration = new AuthorizerConfiguration(
+    strategy: AccessStrategy::DenyOverrides, // default
+    bypassRole: null,                        // default: bypass disabled
+);
 ```
 
-The authorizer takes the identity as a parameter; the edge (router, http, grpc) reads it from `ContextStorage` or the request and maps the result to its transport.
+Enable the bypass only with a role name tenants cannot create or assign (ADR-006). It never applies to anonymous identities, and every bypass is audited through `recordBypass()` and published as `AccessBypassed`.
 
-## 11. Architecture
+## Architecture
 
 | Directory | Files | Role |
 |---|---|---|
@@ -222,20 +247,79 @@ composer security          # validate, audit of both locks, secret scan, fail-cl
 composer sbom              # CycloneDX 1.5 SBOM from composer.lock
 ```
 
-## 12. Configuration
+## Ecosystem
 
-```php
-use KaririCode\Authorization\Configuration\AuthorizerConfiguration;
-use KaririCode\Authorization\Enum\AccessStrategy;
-
-$configuration = new AuthorizerConfiguration(
-    strategy: AccessStrategy::DenyOverrides, // default
-    bypassRole: null,                        // default: bypass disabled
-);
+```
+kariricode/authenticator ──implements──▶ Contract\Security\Identity ◀──types against── kariricode/authorization
+                                                    ▲                                            │
+                         ContextStorage::find(Identity::class)  (edge)              closures ──▶ logging · events · cache
 ```
 
-Enable the bypass only with a role name tenants cannot create or assign (ADR-006). It never applies to anonymous identities, and every bypass is audited through `recordBypass()` and published as `AccessBypassed`.
+The authorizer takes the identity as a parameter; the edge (router, http, grpc) reads it from `ContextStorage` or the request and maps the result to its transport.
 
-## 13. License
+## Errors
 
-MIT © Walmir Silva — see [LICENSE](LICENSE).
+| Codes | Exception | Contract family | HTTP |
+|---|---|---|---|
+| 7310–7311 | `PolicyNotFoundException` | Configuration | 500 |
+| 7320 | `UnresolvableResourceException` | NotFound | 404 |
+| 7330 | `AuditFailedException` | Runtime | 503 |
+| 7340–7341 | `InvalidContextException` (empty action, malformed resource reference) | Validation | 422 |
+| 7350–7360 | `InvalidConfigurationException` (bypass role, policy names, role hierarchy, requirement lists…) | Configuration | 500 |
+
+Denials are not exceptions: `AuthorizationResult` carries them and the edge maps them (403 in HTTP). Exceptions come from named factories, extend the kariricode/exception base of one kariricode/contract family, carry an `AzCode` case in `$errorCode` (block 7300–7499, prefix AZ, as CODE-BLOCKS.md of kariricode/exception registers it) and start their message with `[AZ_73xx]`; messages never echo request data (Spec V4.3.3 E-047, ADR-010). `$reason` on a result is for the audit log only (ASVS 5.0 16.5.1). The full table is in SPEC-001 §6.
+
+## Conformance
+
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | V4.3.3 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 2 |
+| Error codes | AZ 7300–7499 |
+
+The ASVS 5.0 requirements, one by one, with the tests behind them:
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
+latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+
+## Development
+
+The tools come from
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`); nothing
+is in `require-dev`.
+
+```bash
+composer install   # the runtime dependencies
+kcode init         # the toolchain pinned in devkit.php, into .kcode/
+composer check     # every gate: style, static analysis, complexity, tests, mutation
+composer test      # the test suites
+composer mutation  # mutation testing
+composer security  # Composer audit and the secret scan
+composer sbom      # CycloneDX SBOM
+```
+
+## Documentation
+
+- [SPEC-001 — Authorization Engine](docs/spec/SPEC-001-authorization-engine.md)
+- [Architecture decision records](docs/adr) (10)
+- [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
+
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the code rules.
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/authorization/issues); pull
+requests must pass `composer check`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE) © Walmir Silva
