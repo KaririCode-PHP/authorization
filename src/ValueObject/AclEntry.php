@@ -28,6 +28,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * References: OWASP ASVS 5.0 8.2.2; ADR-001.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AclEntry
 {

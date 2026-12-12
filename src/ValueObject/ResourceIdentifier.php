@@ -29,6 +29,8 @@ use KaririCode\Authorization\Exception\InvalidContextException;
  * References: Spec V4.3.3 §6 (illegal states unrepresentable); ADR-003.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class ResourceIdentifier
 {

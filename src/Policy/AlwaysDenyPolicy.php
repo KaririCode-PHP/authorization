@@ -29,6 +29,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: ADR-002.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AlwaysDenyPolicy implements Policy
 {

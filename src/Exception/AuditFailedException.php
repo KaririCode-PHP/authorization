@@ -27,6 +27,8 @@ use KaririCode\Exception\RuntimeException;
  * References: OWASP ASVS 5.0 16.5.3; NIST SP 800-53 AU-5; ADR-005.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final class AuditFailedException extends RuntimeException
 {

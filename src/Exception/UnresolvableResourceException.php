@@ -28,6 +28,8 @@ use KaririCode\Exception\NotFoundException;
  * References: Spec V4.3.3 §8.4, E-047.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final class UnresolvableResourceException extends NotFoundException
 {

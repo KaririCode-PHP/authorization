@@ -27,6 +27,8 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  * References: Spec V4.3.3 §8.4, §9.3 (E-036).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final class PolicyNotFoundException extends ConfigurationFailure
 {

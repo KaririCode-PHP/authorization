@@ -30,6 +30,8 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  * References: Spec V4.3.3 §9.3 (E-036); ADR-001.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface PolicyProvider
 {

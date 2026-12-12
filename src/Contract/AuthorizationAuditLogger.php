@@ -30,6 +30,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: OWASP ASVS 5.0 16.3.2, 16.3.3; ADR-004, ADR-005.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface AuthorizationAuditLogger
 {

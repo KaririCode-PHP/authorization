@@ -33,6 +33,8 @@ use KaririCode\Authorization\Enum\Decision;
  * hooks); ADR-004.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AuthorizationResult
 {

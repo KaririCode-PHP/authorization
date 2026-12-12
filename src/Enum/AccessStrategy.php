@@ -33,6 +33,8 @@ namespace KaririCode\Authorization\Enum;
  * @see https://docs.oasis-open.org/xacml/3.0/xacml-3.0-core-spec-os-en.html
  *
  * @since 4.0.0
+ *
+ * @api
  */
 enum AccessStrategy
 {

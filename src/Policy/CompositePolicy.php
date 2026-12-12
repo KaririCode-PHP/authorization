@@ -34,6 +34,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: OASIS XACML 3.0 Appendix C; ADR-002.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class CompositePolicy implements Policy
 {

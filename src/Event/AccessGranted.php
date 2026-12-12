@@ -29,6 +29,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: ARFA 1.3 P5; ADR-004.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AccessGranted
 {

@@ -28,6 +28,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * References: Spec V4.3.3 §9.3 (find() returns null, E-036).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]
 final readonly class RequiresPolicy

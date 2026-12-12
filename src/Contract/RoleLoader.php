@@ -27,6 +27,8 @@ use KaririCode\Authorization\ValueObject\Role;
  * References: ANSI/INCITS 359-2004; Spec V4.3.3 §9.3 (E-036).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface RoleLoader
 {

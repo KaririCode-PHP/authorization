@@ -28,6 +28,8 @@ namespace KaririCode\Authorization\Integration;
  * References: PHP-FIG PSR-16; OWASP ASVS 5.0 8.3.2, 8.4.1.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class CacheBridge
 {

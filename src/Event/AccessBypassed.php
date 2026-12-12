@@ -33,6 +33,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * ADR-006.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AccessBypassed
 {

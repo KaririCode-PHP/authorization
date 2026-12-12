@@ -32,6 +32,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * References: Spec V4.3.3 §8.3 (fail closed); OWASP ASVS 5.0 8.4.1; ADR-006.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AuthorizerConfiguration
 {

@@ -27,6 +27,8 @@ use KaririCode\Exception\ValidationException;
  * References: Spec V4.3.3 §8.4, E-047; RFC 9110 §15.5.21.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final class InvalidContextException extends ValidationException
 {

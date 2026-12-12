@@ -36,6 +36,8 @@ use KaririCode\Contract\Security\Identity;
  * References: ARFA 1.3 P4; Spec V4.3.3 §8; ADR-001, ADR-003.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface Authorizer
 {

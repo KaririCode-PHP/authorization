@@ -28,6 +28,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * References: ADR-001.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class PolicyDescriptor
 {
