@@ -180,7 +180,7 @@ final class ArfaConformanceTest extends TestCase
         $extra    = $composer['extra'] ?? null;
         self::assertIsArray($extra);
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.3.3', 'error-code-range' => 'AZ 7300–7499'],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.6.0', 'error-code-range' => 'AZ 7300–7499'],
             $extra['kariricode'] ?? null,
             'Spec V4.3.3 §4 and gate G4',
         );
