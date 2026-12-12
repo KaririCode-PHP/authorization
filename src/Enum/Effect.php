@@ -25,6 +25,8 @@ namespace KaririCode\Authorization\Enum;
  * References: OASIS XACML 3.0 (EffectType).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 enum Effect
 {

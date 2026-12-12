@@ -34,6 +34,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * @see https://www.rfc-editor.org/rfc/rfc9068
  *
  * @since 4.0.0
+ *
+ * @api
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]
 final readonly class RequiresScope

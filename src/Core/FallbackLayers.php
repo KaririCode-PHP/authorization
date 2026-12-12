@@ -32,6 +32,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: ADR-001; OWASP ASVS 5.0 8.2.1, 8.2.2.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class FallbackLayers
 {

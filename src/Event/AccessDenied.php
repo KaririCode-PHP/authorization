@@ -30,6 +30,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * ADR-004.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AccessDenied
 {

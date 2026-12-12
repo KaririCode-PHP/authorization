@@ -32,6 +32,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * RoleHierarchyVoter (compared).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class RoleHierarchy
 {

@@ -48,6 +48,8 @@ use KaririCode\Contract\Security\Identity;
  * References: OASIS XACML 3.0 (decision point); ADR-001, ADR-005, ADR-006.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class LayeredAuthorizer implements Authorizer
 {

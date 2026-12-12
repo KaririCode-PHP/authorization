@@ -29,6 +29,8 @@ use KaririCode\Contract\Security\Identity;
  * References: ANSI/INCITS 359-2004; OWASP ASVS 5.0 8.2.1, 8.3.2.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface PermissionLoader
 {

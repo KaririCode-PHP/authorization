@@ -30,6 +30,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * metadata).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]
 final readonly class RequiresPermission

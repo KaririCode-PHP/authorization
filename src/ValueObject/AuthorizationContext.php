@@ -37,6 +37,8 @@ use KaririCode\Contract\Security\Identity;
  * References: OWASP ASVS 5.0 8.3.1; ARFA 1.3 P1, P5.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class AuthorizationContext
 {

@@ -30,6 +30,8 @@ namespace KaririCode\Authorization\Enum;
  * References: OASIS XACML 3.0; OWASP Top 10:2025 A10.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 enum Decision
 {

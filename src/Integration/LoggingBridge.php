@@ -36,6 +36,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: OWASP ASVS 5.0 16.2.1, 16.2.2; Spec V4.3.3 §23.7; ADR-004.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class LoggingBridge implements AuthorizationAuditLogger
 {

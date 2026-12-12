@@ -30,6 +30,8 @@ use KaririCode\Contract\Security\Identity;
  * References: OWASP ASVS 5.0 8.2.2, 8.4.1, 10.3.3.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface AclLoader
 {

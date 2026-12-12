@@ -28,6 +28,8 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  * References: Spec V4.3.3 §8.4, §8.5 (fail fast).
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final class InvalidConfigurationException extends ConfigurationFailure
 {

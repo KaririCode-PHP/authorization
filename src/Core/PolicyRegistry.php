@@ -36,6 +36,8 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  * References: ARFA 1.3 P1; Spec V4.3.3 §12; ADR-001.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class PolicyRegistry implements PolicyProvider, \Countable
 {

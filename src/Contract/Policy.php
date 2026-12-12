@@ -37,6 +37,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: OASIS XACML 3.0 Appendix C; OWASP Top 10:2025 A10; ADR-002.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface Policy
 {

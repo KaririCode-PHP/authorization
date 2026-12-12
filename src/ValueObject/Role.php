@@ -24,6 +24,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * References: ANSI/INCITS 359-2004.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class Role
 {

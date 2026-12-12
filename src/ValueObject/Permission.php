@@ -27,6 +27,8 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  * References: ANSI/INCITS 359-2004; Spec V4.3.3 §6.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 final readonly class Permission
 {

@@ -37,6 +37,8 @@ namespace KaririCode\Authorization\Contract;
  * @see https://wiki.php.net/rfc/property-hooks
  *
  * @since 4.0.0
+ *
+ * @api
  */
 interface ResourceOwner
 {

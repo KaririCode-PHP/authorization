@@ -39,6 +39,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * References: Gamma et al., Design Patterns (1994), Template Method; ADR-001.
  *
  * @since 4.0.0
+ *
+ * @api
  */
 abstract class AbstractPolicy implements Policy
 {
