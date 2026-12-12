@@ -23,6 +23,7 @@ Policies with XACML-aligned combining algorithms, RBAC, ACL and a fail-closed au
 - [Configuration](#configuration)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -268,6 +269,13 @@ kariricode/authenticator ──implements──▶ Contract\Security\Identity �
 ```
 
 The authorizer takes the identity as a parameter; the edge (router, http, grpc) reads it from `ContextStorage` or the request and maps the result to its transport.
+
+## Limits
+
+- A policy that should only restrict must return Deny: Abstain lets RBAC or ACL grant ([ADR-001](docs/adr/ADR-001-multi-layer-pipeline.md)).
+- ABAC facts such as the owner id and the tenant are not read from the entity: callers pass them as trusted attributes ([ADR-003](docs/adr/ADR-003-resource-owner-contract.md)).
+- Audit is fail-closed: while the audit sink is down, authorization fails, so the sink should be local and fast ([ADR-005](docs/adr/ADR-005-fail-closed-audit.md)).
+- Events hold the identity object: a subscriber that serializes events chooses what to export ([ADR-004](docs/adr/ADR-004-audit-trail.md)).
 
 ## Errors
 
