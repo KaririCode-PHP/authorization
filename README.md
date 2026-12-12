@@ -61,6 +61,7 @@ The runtime dependencies are `kariricode/contract` ^2.11 and `kariricode/excepti
 ## Usage
 
 ```php
+// illustrative — PostPolicy, $identity and $logger are your application's
 use KaririCode\Authorization\Core\LayeredAuthorizer;
 use KaririCode\Authorization\Core\PolicyRegistry;
 use KaririCode\Authorization\Integration\LoggingBridge;
@@ -116,6 +117,7 @@ final class PostPolicy extends AbstractPolicy
 Attributes such as `authorId` are trusted server-side facts supplied by the caller — never raw client input (ASVS 5.0 8.3.1). Resources can be passed as `"type"`, `"type#id"`, a `ResourceIdentifier`, or an entity implementing `ResourceOwner`:
 
 ```php
+// illustrative — a class of your application
 final readonly class Post implements ResourceOwner
 {
     public string $resourceType;
@@ -146,6 +148,11 @@ final readonly class Post implements ResourceOwner
 `AnyOf` and `AllOf` are closing strategies: when a policy applies, missing consent becomes a Deny and RBAC/ACL cannot grant. Full table: `docs/adr/ADR-002-combining-algorithms.md`.
 
 ```php
+// illustrative — the two policies are your application's
+use KaririCode\Authorization\Enum\AccessStrategy;
+use KaririCode\Authorization\Policy\CompositePolicy;
+use KaririCode\Authorization\Core\PolicyRegistry;
+
 $approval = new CompositePolicy([new TwoPersonRulePolicy(), new AmountLimitPolicy()], AccessStrategy::AllOf, 'InvoiceApproval');
 $registry = new PolicyRegistry()->withTypePolicy('invoice', $approval);
 ```
@@ -155,6 +162,7 @@ $registry = new PolicyRegistry()->withTypePolicy('invoice', $approval);
 RBAC and ACL run only when the policy stage abstains. Provide your loaders through `FallbackLayers`:
 
 ```php
+// illustrative — $policies, $identity and the authorizer of the first example
 use KaririCode\Authorization\Core\FallbackLayers;
 use KaririCode\Authorization\Core\RoleHierarchy;
 
@@ -177,6 +185,7 @@ $authorizer = new LayeredAuthorizer(
 ## Audit trail and events
 
 ```php
+// illustrative — $logger and $dispatcher are your application's
 use KaririCode\Authorization\Integration\CompositeAuthorizationAuditLogger;
 use KaririCode\Authorization\Integration\EventDispatcherBridge;
 
@@ -193,6 +202,7 @@ $audit = new CompositeAuthorizationAuditLogger(
 ## Declarative attributes
 
 ```php
+// illustrative — methods of your controller
 #[RequiresPermission('post.create')]
 public function create(Request $request): Response {}
 
