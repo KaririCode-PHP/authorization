@@ -8,6 +8,7 @@ declare(strict_types=1);
 // PHPUnit 12 is the line this package was reviewed on; Infection 0.29.14 is
 // on the line kcode suggests (^0.29), as in kariricode/property-inspector.
 return [
+    'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [
         'phpunit' => '12.5.37',
