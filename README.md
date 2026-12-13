@@ -21,9 +21,9 @@ Policies with XACML-aligned combining algorithms, RBAC, ACL and a fail-closed au
 - [Audit trail and events](#audit-trail-and-events)
 - [Declarative attributes](#declarative-attributes)
 - [Configuration](#configuration)
+- [Limits](#limits)
 - [Architecture](#architecture)
 - [Ecosystem](#ecosystem)
-- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -233,6 +233,13 @@ $configuration = new AuthorizerConfiguration(
 
 Enable the bypass only with a role name tenants cannot create or assign (ADR-006). It never applies to anonymous identities, and every bypass is audited through `recordBypass()` and published as `AccessBypassed`.
 
+## Limits
+
+- A policy that should only restrict must return Deny: Abstain lets RBAC or ACL grant ([ADR-001](docs/adr/ADR-001-multi-layer-pipeline.md)).
+- ABAC facts such as the owner id and the tenant are not read from the entity: callers pass them as trusted attributes ([ADR-003](docs/adr/ADR-003-resource-owner-contract.md)).
+- Audit is fail-closed: while the audit sink is down, authorization fails, so the sink should be local and fast ([ADR-005](docs/adr/ADR-005-fail-closed-audit.md)).
+- Events hold the identity object: a subscriber that serializes events chooses what to export ([ADR-004](docs/adr/ADR-004-audit-trail.md)).
+
 ## Architecture
 
 | Directory | Files | Role |
@@ -248,9 +255,9 @@ Enable the bypass only with a role name tenants cannot create or assign (ADR-006
 | `Integration/` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
 | `Attribute/` | 5 | RequiresPermission, RequiresRole, RequiresScope, RequiresPolicy, RequirementList |
 
-46 source files, 128 tests. Decisions: `docs/adr/ADR-001` … `ADR-010`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V433-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
+46 source files, 129 tests. Decisions: `docs/adr/ADR-001` … `ADR-010`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V460-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
 
-Quality gate (Spec V4.3.3 §29.1, toolchain in ADR-009):
+Quality gate (Spec 4.6.0 §29.1, toolchain in ADR-009):
 
 ```bash
 composer install           # the runtime, from composer.lock
@@ -270,13 +277,6 @@ kariricode/authenticator ──implements──▶ Contract\Security\Identity �
 
 The authorizer takes the identity as a parameter; the edge (router, http, grpc) reads it from `ContextStorage` or the request and maps the result to its transport.
 
-## Limits
-
-- A policy that should only restrict must return Deny: Abstain lets RBAC or ACL grant ([ADR-001](docs/adr/ADR-001-multi-layer-pipeline.md)).
-- ABAC facts such as the owner id and the tenant are not read from the entity: callers pass them as trusted attributes ([ADR-003](docs/adr/ADR-003-resource-owner-contract.md)).
-- Audit is fail-closed: while the audit sink is down, authorization fails, so the sink should be local and fast ([ADR-005](docs/adr/ADR-005-fail-closed-audit.md)).
-- Events hold the identity object: a subscriber that serializes events chooses what to export ([ADR-004](docs/adr/ADR-004-audit-trail.md)).
-
 ## Errors
 
 | Codes | Exception | Contract family | HTTP |
@@ -295,14 +295,13 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | V4.3.3 |
+| KaririCode Specification | 4.6.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | AZ 7300–7499 |
 
 The ASVS 5.0 requirements, one by one, with the tests behind them:
-[SECURITY.md](SECURITY.md#asvs-50-requirement-map). The quality gates and their
-latest results: [QD-V433-COMPLIANCE](docs/quality/QD-V433-COMPLIANCE.md).
+[SECURITY.md](SECURITY.md#asvs-50-requirement-map).
 
 ## Compatibility
 
@@ -328,6 +327,7 @@ composer sbom      # CycloneDX SBOM
 
 - [SPEC-001 — Authorization Engine](docs/spec/SPEC-001-authorization-engine.md)
 - [Architecture decision records](docs/adr) (10)
+- [QD-V460-COMPLIANCE: kariricode/authorization](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
 
 ## Security
