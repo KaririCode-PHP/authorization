@@ -337,7 +337,7 @@ composer sbom      # CycloneDX SBOM
 ## Documentation
 
 - [SPEC-001 — Authorization Engine](docs/spec/SPEC-001-authorization-engine.md)
-- [Architecture decision records](docs/adr) (10)
+- [Architecture decision records](docs/adr) (11)
 - [QD-V480-COMPLIANCE: kariricode/authorization](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/authorization](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
