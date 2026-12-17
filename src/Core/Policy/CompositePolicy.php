@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Authorization\Policy;
+namespace KaririCode\Authorization\Core\Policy;
 
 use KaririCode\Authorization\Contract\Policy;
 use KaririCode\Authorization\Enum\AccessStrategy;

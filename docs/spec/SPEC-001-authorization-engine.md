@@ -59,7 +59,7 @@ Anonymous callers are identities (`isAnonymous()`), never null; they hold no rol
 |---|---|---|
 | `Contract\Security\Identity` (kariricode/contract) | `$subject`, `$roles`, `$scopes`, `$claims`; `hasRole()`, `hasScope()`, `claim()`, `isAnonymous()`… | authenticator (`Identity`, `AnonymousIdentity`) |
 | `Authorizer` | `authorize()`, `can()`, `check()` | `Core\LayeredAuthorizer` |
-| `Policy` | `evaluate()`, `appliesTo()`, `policyName()` | `AbstractPolicy` subclasses, `CompositePolicy`, `Always*Policy` |
+| `Core\Policy` | `evaluate()`, `appliesTo()`, `policyName()` | `AbstractPolicy` subclasses, `CompositePolicy`, `Always*Policy` |
 | `PolicyProvider` | `resolveForContext()`, `findByName()` (nullable, E-036), `descriptors()` | `Core\PolicyRegistry` |
 | `PermissionLoader` | `loadForIdentity()`, `hasPermission()` | application |
 | `AclLoader` | `loadForResource()`, `hasAclPermission(…, $at)` | application |
@@ -189,7 +189,7 @@ Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conforma
 | `src/Event` | 4 | AuthorizationDecided, AccessGranted, AccessDenied, AccessBypassed |
 | `src/Exception` | 6 | AzCode (the code table), PolicyNotFound-, UnresolvableResource-, AuditFailed-, InvalidContext-, InvalidConfigurationException, on the kariricode/exception bases |
 | `src/Integration` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
-| `src/Policy` | 4 | AbstractPolicy, CompositePolicy, AlwaysGrantPolicy, AlwaysDenyPolicy |
+| `src/Core/Policy` | 4 | AbstractPolicy, CompositePolicy, AlwaysGrantPolicy, AlwaysDenyPolicy |
 | `src/ValueObject` | 7 | AuthorizationContext, AuthorizationResult, ResourceIdentifier, Permission, Role, AclEntry, PolicyDescriptor |
 | **src total** | **46** | ≈ 3.4k lines (docblocks included) |
 | `tests` | 19 | Unit, Integration, Conformance, Support — 124 tests |

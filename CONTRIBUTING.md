@@ -10,7 +10,7 @@ composer security    # validate, audit of both locks, secret scan, fail-closed s
 composer sbom        # CycloneDX 1.5 SBOM from composer.lock
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install 1.3.1 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug.
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install 1.8.0 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug.
 
 ## Gates (KaririCode Spec V4.3.3 §29.1)
 
