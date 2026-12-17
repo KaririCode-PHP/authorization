@@ -13,8 +13,9 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  * #[RequiresPolicy('X')] with no policy "X". Family Configuration (HTTP
  * 500): a server fault, never a grant and never a client 404.
  *
- * Preconditions: codes 7310 (by resource type) and 7311 (by name); messages
- * name the code-defined identifier, never request data.
+ * Preconditions: codes 7310 (by resource type) and 7311 (by name); the
+ * message states the rule, and the type or name looked up is typed data
+ * (Specification 4.8.1 §8.4, E-047; ADR-011).
  *
  * Thread-safety: an exception belongs to the call that threw it.
  *
@@ -32,6 +33,12 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  */
 final class PolicyNotFoundException extends ConfigurationFailure
 {
+    /** The resource type no policy is registered for. */
+    public private(set) ?string $resourceType = null;
+
+    /** The policy name that is not registered. */
+    public private(set) ?string $policyName = null;
+
     private function __construct(AzCode $code, string $message)
     {
         parent::__construct(errorCode: $code, message: $message);
@@ -39,11 +46,17 @@ final class PolicyNotFoundException extends ConfigurationFailure
 
     public static function forResourceType(string $resourceType): self
     {
-        return new self(AzCode::PolicyNotFoundForResourceType, \sprintf('No policy registered for resource type "%s".', $resourceType));
+        $missing               = new self(AzCode::PolicyNotFoundForResourceType, 'No policy is registered for the resource type.');
+        $missing->resourceType = $resourceType;
+
+        return $missing;
     }
 
     public static function byName(string $policyName): self
     {
-        return new self(AzCode::PolicyNotFoundByName, \sprintf('Policy "%s" is not registered.', $policyName));
+        $missing             = new self(AzCode::PolicyNotFoundByName, 'The requested policy is not registered.');
+        $missing->policyName = $policyName;
+
+        return $missing;
     }
 }

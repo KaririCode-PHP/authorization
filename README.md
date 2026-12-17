@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Policies with XACML-aligned combining algorithms, RBAC, ACL and a fail-closed audit trail.
 
@@ -255,17 +256,27 @@ Enable the bypass only with a role name tenants cannot create or assign (ADR-006
 | `Integration/` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
 | `Attribute/` | 5 | RequiresPermission, RequiresRole, RequiresScope, RequiresPolicy, RequirementList |
 
-46 source files, 129 tests. Decisions: `docs/adr/ADR-001` … `ADR-010`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V460-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
+46 source files, 139 tests. Decisions: `docs/adr/ADR-001` … `ADR-011`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V480-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
 
-Quality gate (Spec 4.6.0 §29.1, toolchain in ADR-009):
+Quality gate (KaririCode Specification 4.8.1 §29.1, toolchain in ADR-009):
 
 ```bash
 composer install           # the runtime, from composer.lock
 kcode init                 # the toolchain pinned in devkit.php, into .kcode/
 composer check             # cs-check, phpstan (max), psalm (1), complexity, the three suites, mutation (needs pcov or Xdebug)
 composer security          # validate, audit of both locks, secret scan, fail-closed suite
+composer perf-cachegrind   # instruction lanes of a policy decision and of the RBAC fallback (needs Valgrind)
 composer sbom              # CycloneDX 1.5 SBOM from composer.lock
 ```
+
+An application checks a permission for the requests it serves, so `composer
+perf-cachegrind` keeps the speed of `can()`: it counts the instructions of the
+lanes in [tools/quality](tools/quality), with OPcache and with the JIT, and
+fails when one grows more than 1% over the baseline committed in
+`tools/quality/devkit-instructions.json` (§13.4). With Devkit 1.9.0, run it
+with `opcache.file_update_protection=0` in a file of `PHP_INI_SCAN_DIR`, or
+the first lane can count about 240,000 instructions more
+([ADR-011](docs/adr/ADR-011-specification-4-8-1.md)).
 
 ## Ecosystem
 
@@ -291,11 +302,11 @@ Denials are not exceptions: `AuthorizationResult` carries them and the edge maps
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | AZ 7300–7499 |
@@ -305,7 +316,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 45 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 45 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, with its replacement named in its `@deprecated` tag, and goes in the next major. The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -327,6 +338,7 @@ composer sbom      # CycloneDX SBOM
 
 - [SPEC-001 — Authorization Engine](docs/spec/SPEC-001-authorization-engine.md)
 - [Architecture decision records](docs/adr) (10)
+- [QD-V480-COMPLIANCE: kariricode/authorization](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/authorization](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
 

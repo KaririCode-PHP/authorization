@@ -78,7 +78,7 @@ final readonly class CacheBridge
      */
     public function remember(string $key, int $ttlSeconds, callable $compute): mixed
     {
-        /** @var T|null $cached the key only ever holds what `$compute` produced */
+        /** @var T|null $cached the key only ever holds what `$compute` produced; PSR-16's get() returns mixed, and no tool can tie a cached value's type to its key (E-077) */
         $cached = ($this->get)($key);
         if (null !== $cached) {
             return $cached;

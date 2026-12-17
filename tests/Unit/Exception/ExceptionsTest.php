@@ -93,6 +93,30 @@ final class ExceptionsTest extends TestCase
     }
 
     #[Test]
+    public function theRejectedIdentifierIsDataNotText(): void
+    {
+        $duplicate   = InvalidConfigurationException::duplicatePolicyName('PostPolicy');
+        $permission  = InvalidConfigurationException::malformedPermission('post.');
+        $requirement = InvalidConfigurationException::emptyRequirement('RequiresScope');
+        $byType      = PolicyNotFoundException::forResourceType('invoice');
+        $byName      = PolicyNotFoundException::byName('PostPolicy');
+
+        self::assertSame(
+            ['PostPolicy', 'post.', 'RequiresScope', 'invoice', 'PostPolicy', null, null],
+            [$duplicate->policyName, $permission->permission, $requirement->attribute, $byType->resourceType, $byName->policyName, $byType->policyName, $byName->resourceType],
+        );
+        self::assertSame(
+            [
+                '[AZ_7351] A different policy is already registered under the same name; policy names must be unique.',
+                '[AZ_7310] No policy is registered for the resource type.',
+                '[AZ_7311] The requested policy is not registered.',
+            ],
+            [$duplicate->getMessage(), $byType->getMessage(), $byName->getMessage()],
+        );
+        self::assertSame('[AZ_7358] A permission must be dot-notation with non-empty segments, e.g. "post.create".', $permission->getMessage());
+    }
+
+    #[Test]
     public function aResourceIdentifierNeverReachesTheMessage(): void
     {
         $exception = UnresolvableResourceException::notFound('user', 'maria@example.test');

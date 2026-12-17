@@ -103,9 +103,12 @@ final readonly class LoggingBridge implements AuthorizationAuditLogger
 
     private function tenant(AuthorizationContext $context): string
     {
-        /** @var mixed $tenant claims are untyped by contract; only a string is logged */
-        $tenant = $context->identity->claim($this->tenantClaim);
+        return self::text($context->identity->claim($this->tenantClaim));
+    }
 
-        return \is_string($tenant) ? $tenant : '';
+    /** A claim is untyped by contract; only a string is logged. */
+    private static function text(mixed $claim): string
+    {
+        return \is_string($claim) ? $claim : '';
     }
 }

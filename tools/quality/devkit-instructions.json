@@ -1,0 +1,22 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "authorization-policy/jit": {
+            "instructions": 27913055,
+            "ratio": null
+        },
+        "authorization-policy/opcache": {
+            "instructions": 34249561,
+            "ratio": null
+        },
+        "authorization-rbac/jit": {
+            "instructions": 23340527,
+            "ratio": null
+        },
+        "authorization-rbac/opcache": {
+            "instructions": 27903066,
+            "ratio": null
+        }
+    }
+}

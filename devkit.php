@@ -8,6 +8,19 @@ declare(strict_types=1);
 // PHPUnit 12 is the line this package was reviewed on; Infection 0.29.14 is
 // on the line kcode suggests (^0.29), as in kariricode/property-inspector.
 return [
+    // An application checks a permission for the requests it serves: the lanes
+    // count the instructions of a policy decision and of the RBAC fallback,
+    // and `composer perf-cachegrind` fails when one grows more than 1% (§13.4,
+    // E-078; ADR-011).
+    'performance' => [
+        'benchmarks' => [
+            'authorization-policy' => ['script' => 'tools/quality/lane-policy.php'],
+            'authorization-rbac' => ['script' => 'tools/quality/lane-rbac.php'],
+        ],
+        'modes' => ['opcache', 'jit'],
+        'tolerance' => 0.01,
+        'instruction_baseline' => 'tools/quality/devkit-instructions.json',
+    ],
     'quality_profile' => 'kariricode',
     'root_configs' => true,
     'tools' => [
