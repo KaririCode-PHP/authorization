@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Authorization\Tests\Unit\Policy;
+namespace KaririCode\Authorization\Tests\Unit\Core\Policy;
 
+use KaririCode\Authorization\Core\Policy\CompositePolicy;
 use KaririCode\Authorization\Enum\AccessStrategy;
 use KaririCode\Authorization\Enum\Decision;
 use KaririCode\Authorization\Exception\InvalidConfigurationException;
-use KaririCode\Authorization\Policy\CompositePolicy;
 use KaririCode\Authorization\Tests\Support\Fixtures;
 use KaririCode\Authorization\Tests\Support\StubPolicy;
 use PHPUnit\Framework\Attributes\CoversClass;

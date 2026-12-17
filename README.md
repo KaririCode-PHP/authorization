@@ -88,7 +88,7 @@ if (!$authorizer->can($identity, 'post.delete', 'post#' . $postId, ['authorId' =
 Extend `AbstractPolicy`. Return a verdict for the actions you govern and `abstain()` for everything else — an abstention lets RBAC/ACL decide, a denial does not.
 
 ```php
-use KaririCode\Authorization\Policy\AbstractPolicy;
+use KaririCode\Authorization\Core\Policy\AbstractPolicy;
 use KaririCode\Authorization\ValueObject\AuthorizationContext;
 use KaririCode\Authorization\ValueObject\AuthorizationResult;
 
@@ -151,9 +151,9 @@ final readonly class Post implements ResourceOwner
 
 ```php
 // illustrative — the two policies are your application's
-use KaririCode\Authorization\Enum\AccessStrategy;
-use KaririCode\Authorization\Policy\CompositePolicy;
+use KaririCode\Authorization\Core\Policy\CompositePolicy;
 use KaririCode\Authorization\Core\PolicyRegistry;
+use KaririCode\Authorization\Enum\AccessStrategy;
 
 $approval = new CompositePolicy([new TwoPersonRulePolicy(), new AmountLimitPolicy()], AccessStrategy::AllOf, 'InvoiceApproval');
 $registry = new PolicyRegistry()->withTypePolicy('invoice', $approval);
@@ -246,7 +246,7 @@ Enable the bypass only with a role name tenants cannot create or assign (ADR-006
 |---|---|---|
 | `Contract/` | 8 | Authorizer, Policy, PolicyProvider, PermissionLoader, AclLoader, RoleLoader, AuthorizationAuditLogger, ResourceOwner |
 | `Core/` | 4 | LayeredAuthorizer, FallbackLayers, PolicyRegistry, RoleHierarchy |
-| `Policy/` | 4 | AbstractPolicy, CompositePolicy, AlwaysGrantPolicy, AlwaysDenyPolicy |
+| `Core/Policy/` | 4 | AbstractPolicy, CompositePolicy, AlwaysGrantPolicy, AlwaysDenyPolicy |
 | `ValueObject/` | 7 | AuthorizationContext, AuthorizationResult, ResourceIdentifier, Permission, Role, AclEntry, PolicyDescriptor |
 | `Configuration/` | 1 | AuthorizerConfiguration |
 | `Enum/` | 3 | Decision, AccessStrategy, Effect |
@@ -305,7 +305,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 45 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 45 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 

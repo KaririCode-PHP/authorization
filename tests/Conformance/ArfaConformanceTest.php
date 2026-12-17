@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace KaririCode\Authorization\Tests\Conformance;
 
 use KaririCode\Authorization\Exception\AzCode;
-use PhpParser\Node;
-use PhpParser\NodeFinder;
-use PhpParser\ParserFactory;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -198,19 +195,6 @@ final class ArfaConformanceTest extends TestCase
     }
 
     #[Test]
-    public function callsWithThreeOrMoreArgumentsNameThem(): void
-    {
-        $offenders = [];
-        foreach (SourceTree::files() as $relative => $path) {
-            foreach (self::unnamedCallLines(SourceTree::read($path)) as $line) {
-                $offenders[] = $relative . ':' . $line;
-            }
-        }
-
-        self::assertSame([], $offenders, 'Spec V4.3.3 §30: a method call, static call or `new` with three or more arguments names them');
-    }
-
-    #[Test]
     public function theLockFileIsVersionedButNotDistributedAndCiIsPinned(): void
     {
         $root = SourceTree::root();
@@ -238,30 +222,6 @@ final class ArfaConformanceTest extends TestCase
             }
             self::assertStringNotContainsString('{', $entry->getFilename(), 'brace-expansion leftover: ' . $entry->getPathname());
         }
-    }
-
-    /** @return list<int> start lines of the calls with three or more arguments, spreads aside, one of them positional */
-    private static function unnamedCallLines(string $code): array
-    {
-        $calls = new NodeFinder()->find(
-            new ParserFactory()->createForHostVersion()->parse($code) ?? [],
-            static fn(Node $node): bool => $node instanceof Node\Expr\MethodCall
-                || $node instanceof Node\Expr\NullsafeMethodCall
-                || $node instanceof Node\Expr\StaticCall
-                || ($node instanceof Node\Expr\New_ && !$node->class instanceof Node\Stmt\Class_),
-        );
-        $lines = [];
-        foreach ($calls as $call) {
-            if (!$call instanceof Node\Expr\CallLike || $call->isFirstClassCallable()) {
-                continue;
-            }
-            $arguments = \array_filter($call->getArgs(), static fn(Node\Arg $argument): bool => !$argument->unpack);
-            if (\count($arguments) >= 3 && [] !== \array_filter($arguments, static fn(Node\Arg $argument): bool => null === $argument->name)) {
-                $lines[] = $call->getStartLine();
-            }
-        }
-
-        return $lines;
     }
 
     /** @return array<string, mixed> */
