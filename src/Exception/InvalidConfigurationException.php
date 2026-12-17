@@ -13,9 +13,10 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  * policy names, role cycles, empty requirement lists. Family Configuration
  * (HTTP 500), raised at bootstrap or when an attribute is instantiated.
  *
- * Preconditions: codes 7350–7360, one per factory; messages may name
- * code-defined identifiers (policy, role or permission names) but never
- * request data (E-047).
+ * Preconditions: codes 7350–7360, one per factory; each message states its
+ * rule and repeats no rejected value: the policy name, the role, the cycle,
+ * the permission and the attribute are typed data (Specification 4.8.1 §8.4,
+ * E-047; ADR-011).
  *
  * Thread-safety: an exception belongs to the call that threw it.
  *
@@ -33,6 +34,25 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  */
 final class InvalidConfigurationException extends ConfigurationFailure
 {
+    /** The policy name registered twice. */
+    public private(set) ?string $policyName = null;
+
+    /** The role that inherits from itself. */
+    public private(set) ?string $role = null;
+
+    /**
+     * The roles of a cycle in the hierarchy, from the first back to it.
+     *
+     * @var list<string>
+     */
+    public private(set) array $cycle = [];
+
+    /** The attribute with an empty requirement: RequiresRole, RequiresScope… */
+    public private(set) ?string $attribute = null;
+
+    /** The permission that is not dot-notation. */
+    public private(set) ?string $permission = null;
+
     private function __construct(AzCode $code, string $message)
     {
         parent::__construct(errorCode: $code, message: $message);
@@ -45,7 +65,10 @@ final class InvalidConfigurationException extends ConfigurationFailure
 
     public static function duplicatePolicyName(string $policyName): self
     {
-        return new self(AzCode::DuplicatePolicyName, \sprintf('A different policy is already registered as "%s"; policy names must be unique.', $policyName));
+        $duplicate             = new self(AzCode::DuplicatePolicyName, 'A different policy is already registered under the same name; policy names must be unique.');
+        $duplicate->policyName = $policyName;
+
+        return $duplicate;
     }
 
     public static function emptyResourceType(): self
@@ -65,7 +88,10 @@ final class InvalidConfigurationException extends ConfigurationFailure
 
     public static function selfInheritance(string $role): self
     {
-        return new self(AzCode::SelfInheritance, \sprintf('Role "%s" cannot inherit from itself.', $role));
+        $invalid       = new self(AzCode::SelfInheritance, 'A role cannot inherit from itself.');
+        $invalid->role = $role;
+
+        return $invalid;
     }
 
     /**
@@ -73,17 +99,26 @@ final class InvalidConfigurationException extends ConfigurationFailure
      */
     public static function roleCycle(array $path): self
     {
-        return new self(AzCode::RoleCycle, \sprintf('The role hierarchy contains a cycle: %s.', \implode(' -> ', $path)));
+        $cycle        = new self(AzCode::RoleCycle, 'The role hierarchy contains a cycle.');
+        $cycle->cycle = $path;
+
+        return $cycle;
     }
 
     public static function emptyRequirement(string $attribute): self
     {
-        return new self(AzCode::EmptyRequirement, \sprintf('#[%s] requires at least one non-empty name; an empty requirement would pass vacuously.', $attribute));
+        $empty            = new self(AzCode::EmptyRequirement, \sprintf('#[%s] requires at least one non-empty name; an empty requirement would pass vacuously.', $attribute));
+        $empty->attribute = $attribute;
+
+        return $empty;
     }
 
     public static function malformedPermission(string $name): self
     {
-        return new self(AzCode::MalformedPermission, \sprintf('Permission "%s" must be dot-notation with non-empty segments, e.g. "post.create".', $name));
+        $malformed             = new self(AzCode::MalformedPermission, 'A permission must be dot-notation with non-empty segments, e.g. "post.create".');
+        $malformed->permission = $name;
+
+        return $malformed;
     }
 
     public static function emptyAclSubject(): self

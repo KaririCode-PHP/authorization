@@ -5,6 +5,34 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-17
+
+Conformance with KaririCode Specification 4.8.1 (ADR-011). Nothing a 5.0
+caller uses is removed.
+
+### Added
+
+- Typed failure data: `InvalidConfigurationException::$policyName`, `$role`,
+  `$cycle`, `$attribute` and `$permission`;
+  `PolicyNotFoundException::$resourceType` and `$policyName`.
+- Instruction lanes `authorization-policy` and `authorization-rbac`, with
+  their baseline in `tools/quality/devkit-instructions.json` and
+  `composer perf-cachegrind` (§13.4); 5.1.0 counts the same instructions as
+  5.0.0, within 0.12% under the JIT.
+- `ExceptionShapeTest` and `TestNamesTest` in the conformance suite.
+
+### Changed
+
+- The messages of a duplicated policy name, a self-inheriting role, a role
+  cycle, a malformed permission and a missing policy state their rule and no
+  longer repeat the identifier: read the typed data. Messages are not part
+  of the compatibility promise (§32.3).
+- `LoggingBridge` reads the tenant claim through a typed helper; the inline
+  `@var` of `CacheBridge::remember()` names its tool limitation (E-077).
+- One test takes a name without the `test` prefix (§19.8).
+- CI runs KaririCode Devkit 1.9.0 from its release PHAR, checked by SHA-256;
+  `composer.json` declares Specification 4.8.1.
+
 ## [5.0.0] — 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

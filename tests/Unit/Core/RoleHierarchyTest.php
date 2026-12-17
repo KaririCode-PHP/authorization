@@ -66,10 +66,14 @@ final class RoleHierarchyTest extends TestCase
             new RoleHierarchy(['a' => ['b'], 'b' => ['c'], 'c' => ['a']]);
             self::fail('A cycle must be rejected.');
         } catch (InvalidConfigurationException $e) {
-            self::assertStringContainsString('a -> b -> c -> a', $e->getMessage());
+            self::assertSame(['[AZ_7356] The role hierarchy contains a cycle.', ['a', 'b', 'c', 'a']], [$e->getMessage(), $e->cycle]);
         }
 
-        $this->expectExceptionMessage('Role "admin" cannot inherit from itself.');
-        new RoleHierarchy(['admin' => ['admin']]);
+        try {
+            new RoleHierarchy(['admin' => ['admin']]);
+            self::fail('A role that inherits from itself must be rejected.');
+        } catch (InvalidConfigurationException $e) {
+            self::assertSame(['[AZ_7355] A role cannot inherit from itself.', 'admin'], [$e->getMessage(), $e->role]);
+        }
     }
 }
