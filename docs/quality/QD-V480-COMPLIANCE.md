@@ -1,8 +1,8 @@
 # QD-V480-COMPLIANCE: kariricode/authorization
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: the CI run of `main` at `25f797474a61a760e0065283307c2b9acba0a0c1`
-(2026-12-17), [run 50150444932](https://github.com/KaririCode-PHP/authorization/actions/runs/50150444932), on PHP 8.4.29 with
+measured runs: the CI run of `main` at `787237e9eb2ebf8d24f35322665f4d77927fd898`
+(2026-12-17), [run 50153946530](https://github.com/KaririCode-PHP/authorization/actions/runs/50153946530), on PHP 8.4.29 with
 KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
 tools locked in `devkit.lock`. The component version is 5.1.0, released from this revision.
@@ -19,9 +19,9 @@ tools locked in `devkit.lock`. The component version is 5.1.0, released from thi
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 163 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 46 file(s) in 39 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 46 file(s) in 42 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `composer perf-cachegrind` | every lane within 1% of the baseline (§13.4) | authorization-policy 34,249,561 (opcache) and 27,913,055 (jit), authorization-rbac 27,903,066 (opcache) and 23,340,527 (jit) instructions per steady pass, PHP 8.4.28, +0.00% of the baseline with `opcache.file_update_protection=0` (local run; ADR-011) | pass |
-| Unit tests | `composer test` | every suite passes; failOn* set | 149 tests, 2247 assertions | pass |
+| Unit tests | `composer test` | every suite passes; failOn* set | 151 tests, 2301 assertions | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 98%, mutation code coverage 90%, 5 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
