@@ -27,13 +27,13 @@ lane.
 ## Decision
 
 1. **Identifiers as typed data.** The messages of `duplicatePolicyName()`,
-   `selfInheritance()`, `roleCycle()`, `malformedPermission()`,
-   `PolicyNotFoundException::forResourceType()` and `byName()` state their
-   rule only. The identifiers are typed properties: `$policyName`, `$role`,
-   `$cycle`, `$permission`, `$resourceType`. `emptyRequirement()` keeps the
-   attribute in its text, since the attribute is one of the package's own
-   (`RequiresRole`, `RequiresScope`…), and carries it as `$attribute` too.
-   Signatures and codes do not change.
+   `selfInheritance()`, `roleCycle()`, `emptyRequirement()`,
+   `malformedPermission()`, `PolicyNotFoundException::forResourceType()` and
+   `byName()` state their rule only. The identifiers are typed properties:
+   `$policyName`, `$role`, `$cycle`, `$attribute`, `$permission`,
+   `$resourceType`. `ExceptionShapeTest` builds each named constructor twice,
+   with different data, and requires the same text. Signatures and codes do
+   not change.
 2. **Inline overrides.** `LoggingBridge` reads the tenant claim through a
    typed helper instead of an annotated local. The `@var T|null` of
    `CacheBridge::remember()` stays with its limitation named: PSR-16's

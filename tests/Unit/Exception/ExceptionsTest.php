@@ -114,6 +114,7 @@ final class ExceptionsTest extends TestCase
             [$duplicate->getMessage(), $byType->getMessage(), $byName->getMessage()],
         );
         self::assertSame('[AZ_7358] A permission must be dot-notation with non-empty segments, e.g. "post.create".', $permission->getMessage());
+        self::assertSame('[AZ_7357] An authorization attribute requires at least one non-empty name; an empty requirement would pass vacuously.', $requirement->getMessage());
     }
 
     #[Test]

@@ -107,7 +107,7 @@ final class InvalidConfigurationException extends ConfigurationFailure
 
     public static function emptyRequirement(string $attribute): self
     {
-        $empty            = new self(AzCode::EmptyRequirement, \sprintf('#[%s] requires at least one non-empty name; an empty requirement would pass vacuously.', $attribute));
+        $empty            = new self(AzCode::EmptyRequirement, 'An authorization attribute requires at least one non-empty name; an empty requirement would pass vacuously.');
         $empty->attribute = $attribute;
 
         return $empty;
