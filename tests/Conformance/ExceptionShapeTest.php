@@ -21,8 +21,9 @@ use Throwable;
  * The shape of a failure class and the names of Specification 4.8.1 (§8.4,
  * §18, §29.2), over every type of src/: an exception is a final class built
  * only by its named constructors, with a private constructor and one code;
- * no named constructor takes its text; no method outside an exception
- * returns one; no name contradicts its declaration. What the package cannot
+ * no named constructor takes its text or writes its data into it; each one
+ * reports the line that called it; no method outside an exception returns
+ * one; no name contradicts its declaration. What the package cannot
  * change before its next major release is listed in the constants below,
  * with the decision record that schedules it. The lists are exact: a new
  * deviation fails, and so does a listed one that no longer exists.
@@ -147,6 +148,60 @@ final class ExceptionShapeTest extends TestCase
     }
 
     #[Test]
+    public function eachNamedConstructorStatesAFixedText(): void
+    {
+        $varying = [];
+
+        foreach (self::exceptions() as $type) {
+            foreach (self::namedConstructors($type) as $method) {
+                if (\str_contains((string) $method->getDocComment(), '@deprecated')) {
+                    continue; // removed in the next major release, with the text it takes
+                }
+
+                $first  = self::build($method);
+                $second = self::build($method, 1);
+
+                if (null !== $first && null !== $second && $first->getMessage() !== $second->getMessage()) {
+                    $varying[] = $type->getName() . '::' . $method->getName();
+                }
+            }
+        }
+
+        self::assertSame([], $varying, 'the text states the rule; what varies is typed data (§8.4, E-073)');
+    }
+
+    #[Test]
+    public function eachNamedConstructorReportsTheLineThatCallsIt(): void
+    {
+        $elsewhere = [];
+
+        foreach (self::exceptions() as $type) {
+            if (!self::reportsTheCaller($type)) {
+                continue; // a base that records the line of `new`, as PHP does
+            }
+
+            foreach (self::namedConstructors($type) as $method) {
+                $arguments = self::arguments($method);
+
+                if (null === $arguments) {
+                    continue;
+                }
+
+                $class          = $type->getName();
+                $name           = $method->getName();
+                [$built, $line] = [$class::$name(...$arguments), __LINE__];
+                self::assertInstanceOf(Throwable::class, $built);
+
+                if (__FILE__ !== $built->getFile() || $built->getLine() !== $line) {
+                    $elsewhere[] = $class . '::' . $name;
+                }
+            }
+        }
+
+        self::assertSame([], $elsewhere, 'a named constructor runs `new self` itself, so kariricode/exception reports the throw site (§8.4, E-074)');
+    }
+
+    #[Test]
     public function noMethodOutsideAnExceptionReturnsOne(): void
     {
         $found = [];
@@ -224,12 +279,35 @@ final class ExceptionShapeTest extends TestCase
     }
 
     /** The exception a named constructor builds from sample arguments, or null when a parameter has no sample. */
-    private static function build(ReflectionMethod $method): ?Throwable
+    private static function build(ReflectionMethod $method, int $variant = 0): ?Throwable
+    {
+        $arguments = self::arguments($method, $variant);
+
+        if (null === $arguments) {
+            return null;
+        }
+
+        $built = $method->invokeArgs(null, $arguments);
+        self::assertInstanceOf(Throwable::class, $built);
+
+        return $built;
+    }
+
+    /**
+     * Sample arguments for a named constructor, or null when a parameter has
+     * no sample. Variant 1 gives every scalar, string and previous exception
+     * another value, and a nullable one a value, so a text that writes its
+     * data differs between the two variants; an enum keeps its first case,
+     * since a case may select the rule.
+     *
+     * @return list<mixed>|null
+     */
+    private static function arguments(ReflectionMethod $method, int $variant = 0): ?array
     {
         $arguments = [];
 
         foreach ($method->getParameters() as $parameter) {
-            $sample = self::sample($parameter);
+            $sample = (1 === $variant ? self::other($parameter) : null) ?? self::sample($parameter);
 
             if (null === $sample) {
                 return null;
@@ -238,10 +316,47 @@ final class ExceptionShapeTest extends TestCase
             $arguments[] = $sample();
         }
 
-        $built = $method->invokeArgs(null, $arguments);
-        self::assertInstanceOf(Throwable::class, $built);
+        return $arguments;
+    }
 
-        return $built;
+    /**
+     * @return (Closure(): mixed)|null a second value for a scalar, a string or a previous exception
+     */
+    private static function other(ReflectionParameter $parameter): ?Closure
+    {
+        $type = $parameter->getType();
+
+        if (!$type instanceof ReflectionNamedType || $parameter->isVariadic()) {
+            return null;
+        }
+
+        return match ($type->getName()) {
+            'string', 'mixed'                   => static fn(): string => 'other',
+            'int'                               => static fn(): int => 2,
+            'float'                             => static fn(): float => 2.0,
+            'bool'                              => static fn(): bool => true,
+            Throwable::class, \Exception::class => static fn(): Throwable => new \RuntimeException('other'),
+            default                             => null,
+        };
+    }
+
+    /**
+     * Whether the base of the exception reports the line that called its
+     * named constructor (kariricode/exception 2.0.6).
+     *
+     * @param ReflectionClass<Throwable> $type
+     */
+    private static function reportsTheCaller(ReflectionClass $type): bool
+    {
+        for ($class = $type; false !== $class; $class = $class->getParentClass()) {
+            foreach ($class->getTraits() as $trait) {
+                if ($trait->hasMethod('pointAtCaller')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**

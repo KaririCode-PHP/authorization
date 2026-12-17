@@ -24,8 +24,8 @@ caller uses is removed.
 ### Changed
 
 - The messages of a duplicated policy name, a self-inheriting role, a role
-  cycle, a malformed permission and a missing policy state their rule and no
-  longer repeat the identifier: read the typed data. Messages are not part
+  cycle, a malformed permission, an empty requirement and a missing policy
+  state their rule and no longer repeat the identifier: read the typed data. Messages are not part
   of the compatibility promise (§32.3).
 - `LoggingBridge` reads the tenant claim through a typed helper; the inline
   `@var` of `CacheBridge::remember()` names its tool limitation (E-077).
