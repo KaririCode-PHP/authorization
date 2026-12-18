@@ -5,6 +5,37 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [5.2.0] — 2026-12-18
+
+The HTTP edge (ADR-012). Nothing a 5.1 caller uses changes.
+
+### Added
+
+- `Integration\Http\AuthorizationMiddleware`, a PSR-15 middleware for the
+  framework's `MiddlewareSlot::Authorization` or for a route: it reads the
+  identity the authentication middleware put on the request, asks a closure
+  of the application for the `AuthorizationContext`, and lets the request
+  through only when the authorizer grants it, with the result in the
+  `authorization_result` attribute. A request the closure maps to no context
+  goes on without a decision.
+- `AccessDeniedException` (7370, PermissionDenied: 403) for a refused
+  authenticated identity, `AuthenticationRequiredException` (7371,
+  Unauthenticated: 401) for a refused anonymous caller, and
+  `IdentityMissingException` (7372, Configuration: 500) for a request that
+  reaches the edge without an identity. The middleware throws them and the
+  error boundary encodes them as RFC 9457 problem details (Specification
+  ADR-001); the action and the attribute are typed data, the messages fixed.
+- `AzCode::AccessDenied`, `AuthenticationRequired` and `IdentityMissing`, in
+  the new range 7370–7379. 7300–7309, the codes of the 3.x
+  `AccessDeniedException`, stay reserved.
+
+### Changed
+
+- Requires `kariricode/contract` ^2.14 and `kariricode/exception` ^2.1, the
+  first releases with the PermissionDenied and Unauthenticated families, and
+  `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0 and
+  `psr/http-server-middleware` ^1.0, interfaces only.
+
 ## [5.1.0] — 2026-12-17
 
 Conformance with KaririCode Specification 4.8.1 (ADR-011). Nothing a 5.0

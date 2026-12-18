@@ -6,15 +6,20 @@ namespace KaririCode\Authorization\Tests\Unit\Exception;
 
 use KaririCode\Authorization\Enum\Decision;
 use KaririCode\Authorization\Enum\Effect;
+use KaririCode\Authorization\Exception\AccessDeniedException;
 use KaririCode\Authorization\Exception\AuditFailedException;
+use KaririCode\Authorization\Exception\AuthenticationRequiredException;
 use KaririCode\Authorization\Exception\AzCode;
+use KaririCode\Authorization\Exception\IdentityMissingException;
 use KaririCode\Authorization\Exception\InvalidConfigurationException;
 use KaririCode\Authorization\Exception\InvalidContextException;
 use KaririCode\Authorization\Exception\PolicyNotFoundException;
 use KaririCode\Authorization\Exception\UnresolvableResourceException;
 use KaririCode\Contract\Exception\Configuration;
 use KaririCode\Contract\Exception\NotFound;
+use KaririCode\Contract\Exception\PermissionDenied;
 use KaririCode\Contract\Exception\Runtime;
+use KaririCode\Contract\Exception\Unauthenticated;
 use KaririCode\Contract\Exception\Validation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,6 +30,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AuditFailedException::class)]
 #[CoversClass(InvalidContextException::class)]
 #[CoversClass(InvalidConfigurationException::class)]
+#[CoversClass(AccessDeniedException::class)]
+#[CoversClass(AuthenticationRequiredException::class)]
+#[CoversClass(IdentityMissingException::class)]
 #[CoversClass(AzCode::class)]
 #[CoversClass(Decision::class)]
 #[CoversClass(Effect::class)]
@@ -38,6 +46,9 @@ final class ExceptionsTest extends TestCase
         self::assertInstanceOf(Runtime::class, AuditFailedException::fromFailures([new \RuntimeException('x')]));
         self::assertInstanceOf(Validation::class, InvalidContextException::emptyAction());
         self::assertInstanceOf(Configuration::class, InvalidConfigurationException::emptyComposite());
+        self::assertInstanceOf(PermissionDenied::class, AccessDeniedException::forAction('invoice.approve'));
+        self::assertInstanceOf(Unauthenticated::class, AuthenticationRequiredException::forAction('invoice.approve'));
+        self::assertInstanceOf(Configuration::class, IdentityMissingException::notOnRequest('identity'));
     }
 
     #[Test]
@@ -60,6 +71,9 @@ final class ExceptionsTest extends TestCase
             PolicyNotFoundException::byName('PostPolicy'),
             UnresolvableResourceException::notFound('user', 'maria@example.test'),
             AuditFailedException::fromFailures([new \RuntimeException('secret-token-123')]),
+            AccessDeniedException::forAction('maria@example.test'),
+            AuthenticationRequiredException::forAction('secret-token-123'),
+            IdentityMissingException::notOnRequest('maria@example.test'),
         ];
         $codes = [];
 
@@ -71,7 +85,7 @@ final class ExceptionsTest extends TestCase
             $codes[] = $exception->errorCode->value;
         }
 
-        self::assertSame([7340, 7341, 7350, 7351, 7352, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360, 7311, 7320, 7330], $codes);
+        self::assertSame([7340, 7341, 7350, 7351, 7352, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360, 7311, 7320, 7330, 7370, 7371, 7372], $codes);
     }
 
     #[Test]
@@ -82,9 +96,12 @@ final class ExceptionsTest extends TestCase
             PolicyNotFoundException::byName('n')->errorCode,
             UnresolvableResourceException::notFound('t', '1')->errorCode,
             AuditFailedException::fromFailures([new \RuntimeException('x')])->errorCode,
+            AccessDeniedException::forAction('a.b')->errorCode,
+            AuthenticationRequiredException::forAction('a.b')->errorCode,
+            IdentityMissingException::notOnRequest('identity')->errorCode,
         ];
 
-        self::assertSame([AzCode::PolicyNotFoundForResourceType, AzCode::PolicyNotFoundByName, AzCode::UnresolvableResource, AzCode::AuditSinkFailed], $codes);
+        self::assertSame([AzCode::PolicyNotFoundForResourceType, AzCode::PolicyNotFoundByName, AzCode::UnresolvableResource, AzCode::AuditSinkFailed, AzCode::AccessDenied, AzCode::AuthenticationRequired, AzCode::IdentityMissing], $codes);
         self::assertSame('AZ', AzCode::prefix());
         self::assertSame([7300, 7499], [AzCode::block()->first, AzCode::block()->last]);
         foreach (AzCode::cases() as $case) {

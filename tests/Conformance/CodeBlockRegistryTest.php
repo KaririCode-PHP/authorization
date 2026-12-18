@@ -49,6 +49,7 @@ final class CodeBlockRegistryTest extends TestCase
             'audit trail'         => [7330, 7339],
             'request context'     => [7340, 7349],
             'configuration'       => [7350, 7369],
+            'HTTP edge'           => [7370, 7379],
         ];
 
         foreach (AzCode::cases() as $case) {

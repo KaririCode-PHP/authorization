@@ -3,18 +3,18 @@
 | Field | Value |
 |---|---|
 | Component | `kariricode/authorization` |
-| Version | 4.0.0 (unreleased) |
+| Version | 5.2.0 |
 | Architecture | ARFA 1.3 — Level 1 (Structural: P1, P4, P5) |
 | Code quality | KaririCode Specification V4.3.3 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
-| Ecosystem contracts | `kariricode/contract` ^2.11 (`Security\Identity`, `Exception\*`) |
+| Ecosystem contracts | `kariricode/contract` ^2.14 (`Security\Identity`, `Exception\*`) |
 | Error codes | 7300–7499, prefix AZ (`Exception\AzCode`), as CODE-BLOCKS.md of kariricode/exception registers it; messages prefixed `[AZ_73xx]` |
 | PHP | ^8.4 |
-| Status | Draft for 4.0.0 — revised 2026-10-01 |
+| Status | Revised 2026-12-18 (the HTTP edge, ADR-012) |
 
 ## 1. Purpose and Scope
 
-Decides whether an `Identity` may perform an action on a resource and records every decision. In scope: policy evaluation with combining algorithms, RBAC and ACL fallbacks, role hierarchy, audit trail, declarative attributes (permissions, roles, policies, OAuth scopes). Out of scope: authentication (`kariricode/authenticator`), transport mapping of results (the edge: router, http, grpc), storage of roles, permissions and ACL entries (loader implementations).
+Decides whether an `Identity` may perform an action on a resource and records every decision. In scope: policy evaluation with combining algorithms, RBAC and ACL fallbacks, role hierarchy, audit trail, declarative attributes (permissions, roles, policies, OAuth scopes). Out of scope: authentication (`kariricode/authenticator`), the encoding of failures on a transport (the error boundary of each protocol: http, rest-api, grpc), storage of roles, permissions and ACL entries (loader implementations). In scope at the edge: the PSR-15 middleware that enforces a decision on an HTTP request (§4.1).
 
 ## 2. Decision Model
 
@@ -25,7 +25,7 @@ Decides whether an `Identity` may perform an action on a resource and records ev
 | Abstain | NotApplicable | no opinion — defer |
 | — | Indeterminate | not modelled: evaluation errors propagate as exceptions (fail closed) |
 
-A denial is an expected outcome and therefore a result, not an exception (Spec V4.3.3 §8). The edge maps it: HTTP 403, gRPC PERMISSION_DENIED, a CLI exit code.
+A denial is an expected outcome and therefore a result, not an exception (Spec V4.3.3 §8). An edge that enforces it ends the request: the HTTP edge (§4.1) throws the PermissionDenied or Unauthenticated family, which each protocol encodes once (Specification ADR-001): HTTP 403 or 401, gRPC PERMISSION_DENIED or UNAUTHENTICATED, a CLI exit code.
 
 ## 3. Pipeline
 
@@ -67,6 +67,20 @@ Anonymous callers are identities (`isAnonymous()`), never null; they hold no rol
 | `AuthorizationAuditLogger` | `recordDecision()`, `recordBypass()` | `Integration\*Bridge`, composite |
 | `ResourceOwner` | properties `$resourceType`, `$resourceId` `{ get; }` | domain entities |
 
+### 4.1 The HTTP edge
+
+`Integration\Http\AuthorizationMiddleware` (PSR-15, ADR-012) takes the `Authorizer`, a closure `(ServerRequestInterface, Identity): ?AuthorizationContext` and the name of the identity attribute (`identity`). Per request:
+
+| Situation | Outcome |
+|---|---|
+| no `Identity` on the attribute | `IdentityMissingException` 7372 (Configuration); the authorizer is not asked |
+| the closure returns null | the request goes on; the authorizer is not asked |
+| `authorize()` grants | the request goes on with the result in `authorization_result` |
+| denied or abstained, identity authenticated | `AccessDeniedException` 7370 (PermissionDenied) |
+| denied or abstained, identity anonymous | `AuthenticationRequiredException` 7371 (Unauthenticated) |
+
+It writes no response; the error boundary encodes the families as RFC 9457 problem details, 401 with the configured `WWW-Authenticate` challenge (kariricode/http ADR-008). In the framework's `MiddlewareSlot::Authorization` no route is matched yet; piped into kariricode/http's `RouterRequestHandler` or named as a route's middleware, the closure also reads `_route` and the route parameters.
+
 Resource arguments are typed `ResourceIdentifier|ResourceOwner|string|null`; strings are `"type"` or `"type#id"` references (ADR-003). ABAC attributes are read with `AuthorizationContext::attribute()`, which, like `Identity::claim()`, returns an explicit null as null.
 
 ## 5. Combining Algorithms
@@ -90,7 +104,7 @@ Every concrete exception extends the kariricode/exception base of exactly one fa
 
 | Code | `AzCode` case | Exception / factory | Family | HTTP |
 |---|---|---|---|---|
-| 7300–7309 | — | reserved (formerly `AccessDeniedException`, removed by ADR-007) | — | — |
+| 7300–7309 | — | reserved (the 3.x `AccessDeniedException`, removed by ADR-007; not reused, ADR-012) | — | — |
 | 7310 | `PolicyNotFoundForResourceType` | `PolicyNotFoundException::forResourceType()` | Configuration | 500 |
 | 7311 | `PolicyNotFoundByName` | `PolicyNotFoundException::byName()` | Configuration | 500 |
 | 7320 | `UnresolvableResource` | `UnresolvableResourceException::notFound()` | NotFound | 404 |
@@ -108,9 +122,13 @@ Every concrete exception extends the kariricode/exception base of exactly one fa
 | 7358 | `MalformedPermission` | `InvalidConfigurationException::malformedPermission()` | Configuration | 500 |
 | 7359 | `EmptyAclSubject` | `InvalidConfigurationException::emptyAclSubject()` | Configuration | 500 |
 | 7360 | `EmptyPolicyName` | `InvalidConfigurationException::emptyPolicyName()` | Configuration | 500 |
-| 7361–7499 | — | reserved | — | — |
+| 7361–7369 | — | reserved | — | — |
+| 7370 | `AccessDenied` | `AccessDeniedException::forAction()` | PermissionDenied | 403 |
+| 7371 | `AuthenticationRequired` | `AuthenticationRequiredException::forAction()` | Unauthenticated | 401 |
+| 7372 | `IdentityMissing` | `IdentityMissingException::notOnRequest()` | Configuration | 500 |
+| 7373–7499 | — | reserved | — | — |
 
-Every message starts with `[AZ_73xx]` (ecosystem convention, as `[DF_51xx]`, `[RL_83xx]`, `[CB_71xx]`); exceptions are raised through named factories only. Messages never echo request-derived values (E-047): `UnresolvableResourceException` keeps the identifier in `$resourceType`/`$resourceId`; configuration identifiers defined in code (policy, role or permission names) may appear in configuration errors.
+Every message starts with `[AZ_73xx]` (ecosystem convention, as `[DF_51xx]`, `[RL_83xx]`, `[CB_71xx]`); exceptions are raised through named factories only. Messages never echo request-derived values (E-047): `UnresolvableResourceException` keeps the identifier in `$resourceType`/`$resourceId`, the edge exceptions keep the action in `$action` and the attribute in `$attribute`; configuration identifiers defined in code (policy, role or permission names) may appear in configuration errors.
 
 ## 7. Audit Trail and Observability
 
@@ -152,7 +170,7 @@ Threat model: `docs/security/THREAT-MODEL.md` (Spec V4.3.3 §24).
 | P1 Immutable State | ✓ | VOs, events, configuration `final readonly` without hooks (E-040); registry and hierarchy return new instances; no static state (conformance test) |
 | P2 Reactive Flow | n/a | Level 1 |
 | P3 Adaptive Context | n/a | Level 1 |
-| P4 Protocol Agnosticism | ✓ | no transport types; denial is a result mapped by the edge; attributes are metadata |
+| P4 Protocol Agnosticism | ✓ | no transport types outside `Integration\Http`; denial is a result; the PSR-15 edge throws contract families that each protocol encodes (ADR-012); attributes are metadata |
 | P5 Continuous Observability | partial | structured logs and domain events correlated by `correlationId`; metrics derivable from events; traces and profiles are host concerns |
 
 ## 10. Quality Gate (Spec V4.3.3 §29.1)
@@ -187,20 +205,22 @@ Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conforma
 | `src/Core` | 4 | LayeredAuthorizer, FallbackLayers, PolicyRegistry, RoleHierarchy |
 | `src/Enum` | 3 | Decision, AccessStrategy, Effect |
 | `src/Event` | 4 | AuthorizationDecided, AccessGranted, AccessDenied, AccessBypassed |
-| `src/Exception` | 6 | AzCode (the code table), PolicyNotFound-, UnresolvableResource-, AuditFailed-, InvalidContext-, InvalidConfigurationException, on the kariricode/exception bases |
+| `src/Exception` | 9 | AzCode (the code table), PolicyNotFound-, UnresolvableResource-, AuditFailed-, InvalidContext-, InvalidConfiguration-, AccessDenied-, AuthenticationRequired-, IdentityMissingException, on the kariricode/exception bases |
 | `src/Integration` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
+| `src/Integration/Http` | 1 | AuthorizationMiddleware (PSR-15) |
 | `src/Core/Policy` | 4 | AbstractPolicy, CompositePolicy, AlwaysGrantPolicy, AlwaysDenyPolicy |
 | `src/ValueObject` | 7 | AuthorizationContext, AuthorizationResult, ResourceIdentifier, Permission, Role, AclEntry, PolicyDescriptor |
-| **src total** | **46** | ≈ 3.4k lines (docblocks included) |
-| `tests` | 19 | Unit, Integration, Conformance, Support — 124 tests |
+| **src total** | **50** | ≈ 3.8k lines (docblocks included) |
+| `tests` | 25 | Unit, Integration, Conformance, Support — 148 tests |
 | `tools` | 1 | the complexity baseline `kcode complexity` reads (dev only) |
 
 ## 13. Ecosystem Integration
 
 | Dependency | Coupling | Note |
 |---|---|---|
-| `kariricode/contract` ^2.11 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation}` | runtime dependency (Spec V4.3.3 §31) |
-| `kariricode/exception` ^2.0.2 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010) |
+| `kariricode/contract` ^2.14 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation, PermissionDenied, Unauthenticated}` | runtime dependency (Spec V4.3.3 §31) |
+| `kariricode/exception` ^2.1 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `PermissionDeniedException`, `UnauthenticatedException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010, ADR-012) |
+| `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/http-server-middleware` ^1.0 | the interfaces `AuthorizationMiddleware` implements and reads | runtime dependency, interfaces only (ADR-012) |
 | `kariricode/authenticator` | none at compile time | produces the `Identity` this component consumes |
 | `Contract\Context\ContextStorage` | none at compile time | the edge reads `find(Identity::class)` and passes it to `can()` |
 | Logging / PSR-3, events / PSR-14, cache / PSR-16 | closures passed to the bridges | no type imported |
@@ -220,6 +240,8 @@ No benchmarks exist; no latency figures are claimed. Per decision: one `appliesT
 | 2026-10-01 | Spec V4.3.3 and contract 2.11: `Contract\Security\Identity`, exception families, `AccessDeniedException` removed, `#[RequiresScope]`, `extra.kariricode`, PER-CS 3.x, mutation testing, threat model |
 | 2026-10-02 | Ecosystem V4.3.3 conventions: named factories only (`InvalidContextException`, `InvalidConfigurationException`), `[AZ_73xx]` prefixes, canonical docblocks, AST complexity with cognitive and named-argument checks, secret scan, SBOM, SHA-pinned CI, CONTRIBUTING, SECURITY, QD report (ADR-008) |
 | 2026-11-27 | Toolchain through KaririCode Devkit, committed lock (ADR-009); exceptions on the kariricode/exception bases with the codes in `AzCode` (ADR-010) |
+| 2026-12-17 | Specification 4.8.1: identifiers as typed data, instruction lanes (ADR-011) |
+| 2026-12-18 | The HTTP edge: `AuthorizationMiddleware`, codes 7370–7372 on the PermissionDenied, Unauthenticated and Configuration families, PSR-7/PSR-15 interfaces (ADR-012) |
 
 ## 16. References
 
