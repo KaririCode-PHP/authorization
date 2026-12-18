@@ -231,6 +231,7 @@ what the request wants to do, and lets the request through only when the
 authorizer grants it ([ADR-012](docs/adr/ADR-012-http-edge.md)).
 
 ```php
+// illustrative: $authorizer is the Authorizer your application builds
 use KaririCode\Authorization\Integration\Http\AuthorizationMiddleware;
 use KaririCode\Authorization\ValueObject\AuthorizationContext;
 use KaririCode\Authorization\ValueObject\ResourceIdentifier;
