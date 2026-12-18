@@ -20,7 +20,10 @@ use KaririCode\Exception\ErrorCode;
  *     7330–7339  audit trail ........... AuditFailedException           (Runtime)
  *     7340–7349  request context ....... InvalidContextException        (Validation)
  *     7350–7369  configuration ......... InvalidConfigurationException  (Configuration)
- *     7300–7309, 7370–7499  reserved
+ *     7370–7379  the HTTP edge ......... AccessDeniedException (PermissionDenied),
+ *                                        AuthenticationRequiredException (Unauthenticated),
+ *                                        IdentityMissingException (Configuration)
+ *     7300–7309, 7380–7499  reserved
  *
  * Preconditions: a code is stable API (registry rule 4). A case is never
  * renumbered and a retired value is never reused.
@@ -65,6 +68,9 @@ enum AzCode: int implements ErrorCode
     case MalformedPermission           = 7358;
     case EmptyAclSubject               = 7359;
     case EmptyPolicyName               = 7360;
+    case AccessDenied                  = 7370;
+    case AuthenticationRequired        = 7371;
+    case IdentityMissing               = 7372;
 
     #[\Override]
     public static function prefix(): string

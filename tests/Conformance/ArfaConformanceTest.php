@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversNothing]
 final class ArfaConformanceTest extends TestCase
 {
-    private const array FAMILIES = ['Validation', 'NotFound', 'Configuration', 'Protocol', 'ContainerFailure', 'Runtime'];
+    private const array FAMILIES = ['Validation', 'NotFound', 'Configuration', 'Protocol', 'ContainerFailure', 'Runtime', 'PermissionDenied', 'Unauthenticated'];
 
     private const array DOC_LABELS = ['Preconditions:', 'Thread-safety:', 'Side effects:', 'Example:', 'References:', '@since'];
 
@@ -181,7 +181,11 @@ final class ArfaConformanceTest extends TestCase
             $extra['kariricode'] ?? null,
             'Spec V4.3.3 §4 and gate G4',
         );
-        self::assertSame(['php', 'kariricode/contract', 'kariricode/exception'], \array_keys((array) ($composer['require'] ?? [])), 'the contract and the exception bases are the only runtime dependencies (§31)');
+        self::assertSame(
+            ['php', 'kariricode/contract', 'kariricode/exception', 'psr/http-message', 'psr/http-server-handler', 'psr/http-server-middleware'],
+            \array_keys((array) ($composer['require'] ?? [])),
+            'the contract, the exception bases and the PSR-7/PSR-15 interfaces of the HTTP edge are the only runtime dependencies (§31, ADR-012)',
+        );
         self::assertArrayNotHasKey('require-dev', $composer, 'KaririCode Devkit installs the toolchain (ADR-009)');
 
         $devkit = require SourceTree::root() . '/devkit.php';

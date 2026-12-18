@@ -21,6 +21,7 @@ Policies with XACML-aligned combining algorithms, RBAC, ACL and a fail-closed au
 - [RBAC, role hierarchy and ACL](#rbac-role-hierarchy-and-acl)
 - [Audit trail and events](#audit-trail-and-events)
 - [Declarative attributes](#declarative-attributes)
+- [HTTP edge](#http-edge)
 - [Configuration](#configuration)
 - [Limits](#limits)
 - [Architecture](#architecture)
@@ -50,8 +51,9 @@ This component fixes the order once:
 ## Requirements
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.11
-- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.0.2
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
+- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.1
+- [psr/http-message](https://www.php-fig.org/psr/psr-7/) ^2.0, [psr/http-server-handler and psr/http-server-middleware](https://www.php-fig.org/psr/psr-15/) ^1.0 (interfaces only, for the HTTP edge)
 
 ## Installation
 
@@ -59,7 +61,7 @@ This component fixes the order once:
 composer require kariricode/authorization
 ```
 
-The runtime dependencies are `kariricode/contract` ^2.11 and `kariricode/exception` ^2.0.2 (the exception bases and the code table).
+The runtime dependencies are `kariricode/contract` ^2.14, `kariricode/exception` ^2.1 (the exception bases and the code table) and the PSR-7 and PSR-15 interfaces the HTTP edge implements.
 
 ## Usage
 
@@ -220,6 +222,51 @@ public function publish(Request $request, string $id): Response {}
 
 Attributes are metadata; the host's middleware enforces them through `Authorizer` and `Identity`. `#[RequiresScope]` requires every listed scope from the access token (`hasAllScopes()`): scopes are delegated authorization and act as a ceiling next to the user's permissions (ASVS 5.0 10.3.2). Empty requirement lists are rejected when instantiated — an empty `requireAll` set would pass vacuously.
 
+## HTTP edge
+
+`Integration\Http\AuthorizationMiddleware` is a PSR-15 middleware for the
+framework's `MiddlewareSlot::Authorization` or for a route. It reads the
+identity the authentication middleware put on the request, asks your closure
+what the request wants to do, and lets the request through only when the
+authorizer grants it ([ADR-012](docs/adr/ADR-012-http-edge.md)).
+
+```php
+// illustrative: $authorizer is the Authorizer your application builds
+use KaririCode\Authorization\Integration\Http\AuthorizationMiddleware;
+use KaririCode\Authorization\ValueObject\AuthorizationContext;
+use KaririCode\Authorization\ValueObject\ResourceIdentifier;
+use KaririCode\Contract\Security\Identity;
+use Psr\Http\Message\ServerRequestInterface;
+
+$middleware = new AuthorizationMiddleware(
+    authorizer: $authorizer,
+    context: static fn(ServerRequestInterface $request, Identity $identity): ?AuthorizationContext => match ($request->getAttribute('_route')) {
+        'invoices.approve' => new AuthorizationContext(
+            identity: $identity,
+            action: 'invoice.approve',
+            resource: ResourceIdentifier::of('invoice', (string) $request->getAttribute('id')),
+        ),
+        default => null, // this route needs no decision
+    },
+);
+```
+
+| What happens | The middleware |
+|---|---|
+| the closure returns `null` | lets the request through without asking the authorizer |
+| granted | lets it through, with the result in the `authorization_result` attribute |
+| denied or abstained, authenticated identity | throws `AccessDeniedException` (PermissionDenied: 403) |
+| denied or abstained, anonymous identity | throws `AuthenticationRequiredException` (Unauthenticated: 401) |
+| no identity on the request | throws `IdentityMissingException` (Configuration: 500): authentication runs first |
+
+It writes no response: the error boundary of the pipeline (kariricode/http
+`ProblemDetailsMiddleware`, kariricode/rest-api `RestProblemMiddleware`)
+turns the exceptions into RFC 9457 problem details, the 401 with the
+`WWW-Authenticate` challenge it is configured with. In the Authorization slot
+no route is matched yet, so the closure reads the method and the path; piped
+into kariricode/http's `RouterRequestHandler`, or named as a route's
+middleware, it reads `_route` and the route parameters, as above.
+
 ## Configuration
 
 ```php
@@ -252,11 +299,12 @@ Enable the bypass only with a role name tenants cannot create or assign (ADR-006
 | `Configuration/` | 1 | AuthorizerConfiguration |
 | `Enum/` | 3 | Decision, AccessStrategy, Effect |
 | `Event/` | 4 | AuthorizationDecided, AccessGranted, AccessDenied, AccessBypassed |
-| `Exception/` | 6 | `AzCode` + five exceptions on the kariricode/exception bases, one contract family each |
+| `Exception/` | 9 | `AzCode` + eight exceptions on the kariricode/exception bases, one contract family each |
 | `Integration/` | 4 | LoggingBridge, EventDispatcherBridge, CompositeAuthorizationAuditLogger, CacheBridge |
+| `Integration/Http/` | 1 | AuthorizationMiddleware (the PSR-15 edge) |
 | `Attribute/` | 5 | RequiresPermission, RequiresRole, RequiresScope, RequiresPolicy, RequirementList |
 
-46 source files, 139 tests. Decisions: `docs/adr/ADR-001` … `ADR-011`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V480-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
+50 source files, 148 tests. Decisions: `docs/adr/ADR-001` … `ADR-012`. Specification: `docs/spec/SPEC-001-authorization-engine.md`. Threat model: `docs/security/THREAT-MODEL.md`. Gate results: `docs/quality/QD-V480-COMPLIANCE.md`. Rules for contributors: [CONTRIBUTING.md](CONTRIBUTING.md); security policy: [SECURITY.md](SECURITY.md).
 
 Quality gate (KaririCode Specification 4.8.1 §29.1, toolchain in ADR-009):
 
@@ -286,7 +334,7 @@ kariricode/authenticator ──implements──▶ Contract\Security\Identity �
                          ContextStorage::find(Identity::class)  (edge)              closures ──▶ logging · events · cache
 ```
 
-The authorizer takes the identity as a parameter; the edge (router, http, grpc) reads it from `ContextStorage` or the request and maps the result to its transport.
+The authorizer takes the identity as a parameter. On HTTP, `AuthorizationMiddleware` reads it from the request and throws the denial families, which the error boundary encodes; another edge (grpc, a console command) reads it from `ContextStorage` or its request and maps the result or the same exceptions to its transport (Specification ADR-001).
 
 ## Errors
 
@@ -297,8 +345,11 @@ The authorizer takes the identity as a parameter; the edge (router, http, grpc) 
 | 7330 | `AuditFailedException` | Runtime | 503 |
 | 7340–7341 | `InvalidContextException` (empty action, malformed resource reference) | Validation | 422 |
 | 7350–7360 | `InvalidConfigurationException` (bypass role, policy names, role hierarchy, requirement lists…) | Configuration | 500 |
+| 7370 | `AccessDeniedException` (the HTTP edge refused an authenticated identity) | PermissionDenied | 403 |
+| 7371 | `AuthenticationRequiredException` (the HTTP edge refused an anonymous caller) | Unauthenticated | 401 |
+| 7372 | `IdentityMissingException` (no identity on the request at the HTTP edge) | Configuration | 500 |
 
-Denials are not exceptions: `AuthorizationResult` carries them and the edge maps them (403 in HTTP). Exceptions come from named factories, extend the kariricode/exception base of one kariricode/contract family, carry an `AzCode` case in `$errorCode` (block 7300–7499, prefix AZ, as CODE-BLOCKS.md of kariricode/exception registers it) and start their message with `[AZ_73xx]`; messages never echo request data (Spec V4.3.3 E-047, ADR-010). `$reason` on a result is for the audit log only (ASVS 5.0 16.5.1). The full table is in SPEC-001 §6.
+The authorizer returns denials as `AuthorizationResult`; only the HTTP edge turns them into the PermissionDenied and Unauthenticated families, so the error boundary encodes them like any other failure (ADR-012). Exceptions come from named factories, extend the kariricode/exception base of one kariricode/contract family, carry an `AzCode` case in `$errorCode` (block 7300–7499, prefix AZ, as CODE-BLOCKS.md of kariricode/exception registers it) and start their message with `[AZ_73xx]`; messages never echo request data (Spec V4.3.3 E-047, ADR-010). `$reason` on a result is for the audit log only (ASVS 5.0 16.5.1). The full table is in SPEC-001 §6.
 
 ## Conformance
 
@@ -316,7 +367,7 @@ The ASVS 5.0 requirements, one by one, with the tests behind them:
 
 ## Compatibility
 
-The 45 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, with its replacement named in its `@deprecated` tag, and goes in the next major. The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 49 public types tagged `@api` are covered: within 5.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). A member to be removed is deprecated first, in a minor release, with its replacement named in its `@deprecated` tag, and goes in the next major. The 1 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -337,7 +388,7 @@ composer sbom      # CycloneDX SBOM
 ## Documentation
 
 - [SPEC-001 — Authorization Engine](docs/spec/SPEC-001-authorization-engine.md)
-- [Architecture decision records](docs/adr) (11)
+- [Architecture decision records](docs/adr) (12)
 - [QD-V480-COMPLIANCE: kariricode/authorization](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/authorization](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
