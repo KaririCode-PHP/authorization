@@ -79,7 +79,7 @@ Anonymous callers are identities (`isAnonymous()`), never null; they hold no rol
 | denied or abstained, identity authenticated | `AccessDeniedException` 7370 (PermissionDenied) |
 | denied or abstained, identity anonymous | `AuthenticationRequiredException` 7371 (Unauthenticated) |
 
-It writes no response; the error boundary encodes the families as RFC 9457 problem details, 401 with the configured `WWW-Authenticate` challenge (kariricode/http ADR-008). In the framework's `MiddlewareSlot::Authorization` no route is matched yet; piped into kariricode/http's `RouterRequestHandler` or named as a route's middleware, the closure also reads `_route` and the route parameters.
+It writes no response; the error boundary encodes the families as RFC 9457 problem details, 401 with the configured `WWW-Authenticate` challenge (kariricode/http ADR-008). In the framework's `MiddlewareSlot::Authorization` no route is matched yet; piped into kariricode/http's `RouterRequestHandler` or named as a route's middleware, the closure also reads `_route` and the route parameters. A decision about one resource belongs there: a path has several spellings, so in the slot the closure returns null only for paths known to be public.
 
 Resource arguments are typed `ResourceIdentifier|ResourceOwner|string|null`; strings are `"type"` or `"type#id"` references (ADR-003). ABAC attributes are read with `AuthorizationContext::attribute()`, which, like `Identity::claim()`, returns an explicit null as null.
 

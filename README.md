@@ -224,8 +224,8 @@ Attributes are metadata; the host's middleware enforces them through `Authorizer
 
 ## HTTP edge
 
-`Integration\Http\AuthorizationMiddleware` is a PSR-15 middleware for the
-framework's `MiddlewareSlot::Authorization` or for a route. It reads the
+`Integration\Http\AuthorizationMiddleware` is a PSR-15 middleware for a route
+or for the framework's `MiddlewareSlot::Authorization`. It reads the
 identity the authentication middleware put on the request, asks your closure
 what the request wants to do, and lets the request through only when the
 authorizer grants it ([ADR-012](docs/adr/ADR-012-http-edge.md)).
@@ -262,10 +262,24 @@ $middleware = new AuthorizationMiddleware(
 It writes no response: the error boundary of the pipeline (kariricode/http
 `ProblemDetailsMiddleware`, kariricode/rest-api `RestProblemMiddleware`)
 turns the exceptions into RFC 9457 problem details, the 401 with the
-`WWW-Authenticate` challenge it is configured with. In the Authorization slot
-no route is matched yet, so the closure reads the method and the path; piped
-into kariricode/http's `RouterRequestHandler`, or named as a route's
-middleware, it reads `_route` and the route parameters, as above.
+`WWW-Authenticate` challenge it is configured with.
+
+**Decide by the route, not by the path.** Name the middleware on the routes it
+guards, or pipe it into kariricode/http's `RouterRequestHandler`: it then runs
+after the match and reads `_route` and the route parameters, as above. A path
+has other spellings, and a closure that compares paths can miss one that the
+router still serves: `/invoices/7/` under its `Normalize` policy, or
+`//invoices/7` up to kariricode/router 6.0.1.
+
+`null` lets the request through, so keep it for what is public:
+
+- On a route that names the middleware, let `default` return a context for an
+  action that no policy grants: a guarded route the closure forgot is then
+  refused.
+- In the Authorization slot no route is matched yet, and the closure has only
+  the method and the path. Use the slot for a rule that holds for every
+  request, such as "no anonymous caller". If it must read the path, list the
+  public paths and refuse the rest, never the other way round.
 
 ## Configuration
 

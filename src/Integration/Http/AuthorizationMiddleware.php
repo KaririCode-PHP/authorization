@@ -33,10 +33,11 @@ use Psr\Http\Server\RequestHandlerInterface;
  * Contract\Security\Identity, anonymous included, on `$identityAttribute`;
  * without one the request fails with IdentityMissingException 7372, never
  * as an anonymous caller. `$context` builds the AuthorizationContext from
- * the request and the identity. In the framework's Authorization slot no
- * route is matched yet, so it reads the method and the path; piped into
- * kariricode/http's RouterRequestHandler, or named as a route's middleware,
- * it also reads `_route` and the route parameters.
+ * the request and the identity. Decide by the route: named as a route's
+ * middleware, or piped into kariricode/http's RouterRequestHandler, it reads
+ * `_route` and the route parameters. In the framework's Authorization slot
+ * no route is matched yet, and a path has spellings a comparison can miss
+ * ("//invoices"): there, return null only for the paths known to be public.
  *
  * Thread-safety: immutable; safe to share when the Authorizer is.
  *
