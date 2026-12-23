@@ -5,6 +5,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- Documentation: the README, SPEC-001 §4.1 and `AuthorizationMiddleware`
+  recommend deciding by the route (`_route`) instead of the path. A path has
+  other spellings, such as `//invoices/7`, that a comparison in the
+  Authorization slot can miss; there, the closure returns null only for the
+  paths known to be public.
+
 ## [5.2.0] — 2026-12-18
 
 The HTTP edge (ADR-012). Nothing a 5.1 caller uses changes.
