@@ -335,7 +335,7 @@ An application checks a permission for the requests it serves, so `composer
 perf-cachegrind` keeps the speed of `can()`: it counts the instructions of the
 lanes in [tools/quality](tools/quality), with OPcache and with the JIT, and
 fails when one grows more than 1% over the baseline committed in
-`tools/quality/devkit-instructions.json` (§13.4). With Devkit 1.9.0, run it
+`tools/quality/devkit-instructions.json` (§13.4). With Devkit 1.14.0, run it
 with `opcache.file_update_protection=0` in a file of `PHP_INI_SCAN_DIR`, or
 the first lane can count about 240,000 instructions more
 ([ADR-011](docs/adr/ADR-011-specification-4-8-1.md)).

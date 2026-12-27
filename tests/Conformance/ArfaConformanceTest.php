@@ -193,9 +193,12 @@ final class ArfaConformanceTest extends TestCase
         self::assertTrue($devkit['root_configs'] ?? false, 'kcode runs the configs committed at the root (§31)');
         $tools = $devkit['tools'] ?? null;
         self::assertIsArray($tools);
-        foreach (['phpunit', 'phpstan', 'psalm', 'php-cs-fixer', 'infection/infection', 'tomasvotruba/cognitive-complexity'] as $tool) {
+        foreach (['phpunit', 'phpstan', 'psalm', 'php-cs-fixer', 'infection/infection'] as $tool) {
             self::assertArrayHasKey($tool, $tools);
         }
+        self::assertArrayNotHasKey('tomasvotruba/cognitive-complexity', $tools);
+        self::assertStringNotContainsString('tomasvotruba/cognitive-complexity', SourceTree::read(SourceTree::root() . '/devkit.lock'));
+        self::assertStringContainsString('.kcode/cognitive/extension.neon', SourceTree::read(SourceTree::root() . '/phpstan.neon'));
     }
 
     #[Test]

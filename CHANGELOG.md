@@ -7,6 +7,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ### Changed
 
+- Migrate to the admitted KaririCode DevKit 1.14.0 and its first-party
+  cognitive-complexity rule (Specification 4.10.1, E-099), preserving the
+  ceiling of 15, remaining locked tools, and signed CI provenance.
+
 - Documentation: the README, SPEC-001 §4.1 and `AuthorizationMiddleware`
   recommend deciding by the route (`_route`) instead of the path. A path has
   other spellings, such as `//invoices/7`, that a comparison in the
