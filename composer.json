@@ -22,7 +22,7 @@
     "require": {
         "php": "^8.4",
         "kariricode/contract": "^2.14",
-        "kariricode/exception": "^2.1",
+        "kariricode/exception": "^3.0",
         "psr/http-message": "^2.0",
         "psr/http-server-handler": "^1.0",
         "psr/http-server-middleware": "^1.0"
@@ -98,7 +98,7 @@
                 "version": "5.0",
                 "level": 2
             },
-            "spec": "4.8.1",
+            "spec": "4.11.0",
             "error-code-range": "AZ 7300–7499"
         },
         "branch-alias": {

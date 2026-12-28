@@ -23,7 +23,19 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Example:
  *
- *     $identity instanceof Identity || throw IdentityMissingException::notOnRequest('identity');
+ * ```php
+ * use KaririCode\Authorization\Exception\AzCode;
+ * use KaririCode\Authorization\Exception\IdentityMissingException;
+ *
+ * $attributes = [];   // authentication did not run
+ *
+ * try {
+ *     $attributes['identity'] ?? throw IdentityMissingException::notOnRequest('identity');
+ * } catch (IdentityMissingException $refused) {
+ *     assert($refused->errorCode === AzCode::IdentityMissing && $refused->attribute === 'identity');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.8.1 §8.4, §8.5 (fail fast); OWASP ASVS 5.0 8.3.1;
  * ADR-012.

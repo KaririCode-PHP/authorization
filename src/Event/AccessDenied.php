@@ -24,7 +24,39 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $dispatcher->listen(AccessDenied::class, static fn(AccessDenied $e) => $siem->send('authz_fail', $e->context->identity->subject));
+ * ```php
+ * use KaririCode\Authorization\Event\AccessDenied;
+ * use KaririCode\Authorization\Integration\EventDispatcherBridge;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Authorization\ValueObject\AuthorizationResult;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $seen = [];
+ * $bridge = new EventDispatcherBridge(function (object $event) use (&$seen): void {
+ *     $seen[$event::class] = $event;
+ * });
+ * $context = new AuthorizationContext($identity, 'invoice.approve');
+ *
+ * $bridge->recordDecision(
+ *     $context,
+ *     AuthorizationResult::implicitDeny(),
+ * );
+ *
+ * assert($seen[AccessDenied::class]->context->identity->subject === 'user-7');
+ * ```
  *
  * References: OWASP ASVS 5.0 16.3.2; OWASP Logging Vocabulary (authz_fail);
  * ADR-004.

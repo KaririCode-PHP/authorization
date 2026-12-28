@@ -20,7 +20,13 @@ namespace KaririCode\Authorization\Enum;
  *
  * Example:
  *
- *     $verdict = $rule->effect->toDecision(); // Effect::Deny -> Decision::Denied
+ * ```php
+ * use KaririCode\Authorization\Enum\Decision;
+ * use KaririCode\Authorization\Enum\Effect;
+ *
+ * assert(Effect::Deny->toDecision() === Decision::Denied);
+ * assert(Effect::Allow->toDecision() === Decision::Granted);
+ * ```
  *
  * References: OASIS XACML 3.0 (EffectType).
  *
@@ -33,8 +39,8 @@ enum Effect
     case Allow;
 
     /**
-     * A Deny rule SHOULD provide a reason in PolicyDescriptor so the
-     * audit log can explain the denial to operators (not end users).
+     * A Deny rule should give its reason to AuthorizationResult::denied(), so
+     * the audit log can explain the denial to operators (not end users).
      */
     case Deny;
 

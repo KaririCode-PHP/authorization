@@ -34,11 +34,14 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     try {
- *         $hierarchy = new RoleHierarchy(['admin' => ['editor'], 'editor' => ['admin']]);
- *     } catch (InvalidConfigurationException $e) {
- *         $e->errorCode;   // AzCode::RoleCycle (7356)
- *     }
+ * ```php
+ * use KaririCode\Authorization\Exception\AzCode;
+ *
+ * $code = AzCode::RoleCycle;
+ *
+ * assert($code->value === 7356 && AzCode::prefix() === 'AZ');
+ * assert(AzCode::from(7370) === AzCode::AccessDenied);
+ * ```
  *
  * References: KaririCode Spec V4.3.3 §8.4; kariricode/exception ErrorCode
  * and CODE-BLOCKS.md; ADR-010.

@@ -31,7 +31,34 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $logging = new LoggingBridge(info: $logger->info(...), warning: $logger->warning(...), tenantClaim: 'tid');
+ * ```php
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Integration\LoggingBridge;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $records = [];
+ * $log = function (string $message, array $fields) use (&$records): void {
+ *     $records[] = $fields;
+ * };
+ * $audit = new LoggingBridge(info: $log, warning: $log, tenantClaim: 'tid');
+ * (new LayeredAuthorizer(new PolicyRegistry(), $audit))->can($identity, 'invoice.approve');
+ *
+ * assert($records[0]['actor.id'] === 'user-7' && $records[0]['authz.decision'] === 'Denied');
+ * ```
  *
  * References: OWASP ASVS 5.0 16.2.1, 16.2.2; Spec V4.3.3 §23.7; ADR-004.
  *

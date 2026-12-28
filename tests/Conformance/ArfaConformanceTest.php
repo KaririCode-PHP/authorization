@@ -177,7 +177,7 @@ final class ArfaConformanceTest extends TestCase
         $extra    = $composer['extra'] ?? null;
         self::assertIsArray($extra);
         self::assertSame(
-            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.8.1', 'error-code-range' => 'AZ 7300–7499'],
+            ['arfa' => ['version' => '1.3', 'level' => 1], 'asvs' => ['version' => '5.0', 'level' => 2], 'spec' => '4.11.0', 'error-code-range' => 'AZ 7300–7499'],
             $extra['kariricode'] ?? null,
             'Spec V4.3.3 §4 and gate G4',
         );
@@ -193,9 +193,12 @@ final class ArfaConformanceTest extends TestCase
         self::assertTrue($devkit['root_configs'] ?? false, 'kcode runs the configs committed at the root (§31)');
         $tools = $devkit['tools'] ?? null;
         self::assertIsArray($tools);
-        foreach (['phpunit', 'phpstan', 'psalm', 'php-cs-fixer', 'infection/infection', 'tomasvotruba/cognitive-complexity'] as $tool) {
+        foreach (['phpunit', 'phpstan', 'psalm', 'php-cs-fixer', 'infection/infection'] as $tool) {
             self::assertArrayHasKey($tool, $tools);
         }
+        self::assertArrayNotHasKey('tomasvotruba/cognitive-complexity', $tools);
+        self::assertStringNotContainsString('tomasvotruba/cognitive-complexity', SourceTree::read(SourceTree::root() . '/devkit.lock'));
+        self::assertStringContainsString('.kcode/cognitive/extension.neon', SourceTree::read(SourceTree::root() . '/phpstan.neon'));
     }
 
     #[Test]

@@ -3,19 +3,19 @@
     "php_version": "8.4.28",
     "lanes": {
         "authorization-policy/jit": {
-            "instructions": 27913055,
+            "instructions": 27894985,
             "ratio": null
         },
         "authorization-policy/opcache": {
-            "instructions": 34249561,
+            "instructions": 34614974,
             "ratio": null
         },
         "authorization-rbac/jit": {
-            "instructions": 23340527,
+            "instructions": 23328457,
             "ratio": null
         },
         "authorization-rbac/opcache": {
-            "instructions": 27903066,
+            "instructions": 28145979,
             "ratio": null
         }
     }

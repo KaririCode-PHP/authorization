@@ -27,12 +27,33 @@ use KaririCode\Contract\Security\Identity;
  *
  * Example:
  *
- *     $context = new AuthorizationContext(
- *         identity: $identity,
- *         action: 'post.edit',
- *         resource: ResourceIdentifier::of('post', $postId),
- *         attributes: ['ownerId' => $post->authorId],
- *     );
+ * ```php
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Authorization\ValueObject\ResourceIdentifier;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $context = new AuthorizationContext(
+ *     identity: $identity,
+ *     action: 'post.edit',
+ *     resource: ResourceIdentifier::of('post', '42'),
+ *     attributes: ['ownerId' => 'user-7'],
+ * );
+ *
+ * assert($context->attribute('ownerId') === 'user-7' && !$context->hasAttribute('tenant'));
+ * ```
  *
  * References: OWASP ASVS 5.0 8.3.1; ARFA 1.3 P1, P5.
  *

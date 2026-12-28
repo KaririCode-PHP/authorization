@@ -22,7 +22,19 @@ use KaririCode\Exception\PermissionDeniedException;
  *
  * Example:
  *
- *     $result->isGranted() || throw AccessDeniedException::forAction($context->action);
+ * ```php
+ * use KaririCode\Authorization\Exception\AccessDeniedException;
+ * use KaririCode\Authorization\Exception\AzCode;
+ *
+ * $granted = false;
+ *
+ * try {
+ *     $granted || throw AccessDeniedException::forAction('invoice.approve');
+ * } catch (AccessDeniedException $refused) {
+ *     assert($refused->errorCode === AzCode::AccessDenied && $refused->action === 'invoice.approve');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.8.1 §8.4, E-047; RFC 9110 §15.5.4; OWASP ASVS 5.0
  * 8.2.1; ADR-012.

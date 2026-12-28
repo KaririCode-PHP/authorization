@@ -22,7 +22,18 @@ use KaririCode\Exception\ValidationException;
  *
  * Example:
  *
- *     catch (InvalidContextException $e) { return $responses->unprocessable(); }
+ * ```php
+ * use KaririCode\Authorization\Exception\AzCode;
+ * use KaririCode\Authorization\Exception\InvalidContextException;
+ * use KaririCode\Authorization\ValueObject\ResourceIdentifier;
+ *
+ * try {
+ *     ResourceIdentifier::parse('#42');
+ * } catch (InvalidContextException $refused) {
+ *     assert($refused->errorCode === AzCode::MalformedResource);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.3.3 §8.4, E-047; RFC 9110 §15.5.21.
  *

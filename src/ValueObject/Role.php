@@ -19,7 +19,15 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     new Role('editor', [Permission::of('post.create'), Permission::of('post.edit')])->hasPermission('post.edit'); // true
+ * ```php
+ * use KaririCode\Authorization\ValueObject\Permission;
+ * use KaririCode\Authorization\ValueObject\Role;
+ *
+ * $editor = new Role('editor', [Permission::of('post.edit'), Permission::of('media.upload')]);
+ *
+ * assert($editor->hasPermission('post.edit'));
+ * assert(count($editor->permissionsInScope('post')) === 1);
+ * ```
  *
  * References: ANSI/INCITS 359-2004.
  *

@@ -24,7 +24,39 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $dispatcher->listen(AccessGranted::class, static fn(AccessGranted $e) => $metrics->increment('authz.granted'));
+ * ```php
+ * use KaririCode\Authorization\Event\AccessGranted;
+ * use KaririCode\Authorization\Integration\EventDispatcherBridge;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Authorization\ValueObject\AuthorizationResult;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $seen = [];
+ * $bridge = new EventDispatcherBridge(function (object $event) use (&$seen): void {
+ *     $seen[$event::class] = $event;
+ * });
+ * $context = new AuthorizationContext($identity, 'invoice.approve');
+ *
+ * $bridge->recordDecision(
+ *     $context,
+ *     AuthorizationResult::granted('Approver on duty.'),
+ * );
+ *
+ * assert($seen[AccessGranted::class]->result->reason === 'Approver on duty.');
+ * ```
  *
  * References: ARFA 1.3 P5; ADR-004.
  *

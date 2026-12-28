@@ -26,11 +26,12 @@ use KaririCode\Contract\Security\Identity;
 // withholds the decision (fail closed, ADR-005).
 
 /**
- * The policy decision point of the component: evaluates a context through
- * the layered pipeline and returns an audited verdict.
+ * Answers whether a caller may perform an action, from your policies first,
+ * then roles and access entries, and records the answer before giving it.
  *
- * Preconditions: never returns Abstain — the last stage turns an undecided
- * context into a closed-world denial. Exceptions from policies and loaders
+ * Preconditions: the attributes of the context are facts loaded on the
+ * server, never client input (OWASP ASVS 5.0 8.3.1). It never returns
+ * Abstain — the last stage turns an undecided context into a denial. Exceptions from policies and loaders
  * propagate unchanged (fail closed); the host's error handler logs them
  * (OWASP ASVS 5.0 16.3.4). The bypass never applies to anonymous identities.
  *
@@ -38,12 +39,38 @@ use KaririCode\Contract\Security\Identity;
  * requests and Swoole coroutines (ARFA 1.3 P1).
  *
  * Side effects: one audit call per decision, before the result is returned;
- * an audit failure raises AuditFailedException and withholds the decision.
+ * an audit failure raises AuditFailedException and withholds the decision. A
+ * policy or loader that throws ends the check with no audit record.
  *
  * Example:
  *
- *     $authorizer = new LayeredAuthorizer(policies: $registry, audit: $audit, fallback: new FallbackLayers(permissions: $rbac));
- *     $authorizer->can($identity, 'post.delete', 'post#42');
+ * ```php
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\Policy\AlwaysGrantPolicy;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Integration\LoggingBridge;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $audit = new LoggingBridge(info: fn () => null, warning: fn () => null);
+ * $registry = new PolicyRegistry()->withTypePolicy('post', new AlwaysGrantPolicy());
+ * $authorizer = new LayeredAuthorizer(policies: $registry, audit: $audit);
+ *
+ * $result = $authorizer->check($identity, 'post.delete', 'post#42');
+ * assert($result->isGranted() && $result->action === 'post.delete');
+ * ```
  *
  * References: OASIS XACML 3.0 (decision point); ADR-001, ADR-005, ADR-006.
  *

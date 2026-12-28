@@ -24,7 +24,18 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  *
  * Example:
  *
- *     new RoleHierarchy(['a' => ['b'], 'b' => ['a']]); // throws InvalidConfigurationException 7356
+ * ```php
+ * use KaririCode\Authorization\Core\RoleHierarchy;
+ * use KaririCode\Authorization\Exception\AzCode;
+ * use KaririCode\Authorization\Exception\InvalidConfigurationException;
+ *
+ * try {
+ *     new RoleHierarchy(['admin' => ['editor'], 'editor' => ['admin']]);
+ * } catch (InvalidConfigurationException $refused) {
+ *     assert($refused->errorCode === AzCode::RoleCycle && $refused->cycle !== []);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.3.3 §8.4, §8.5 (fail fast).
  *
@@ -73,7 +84,7 @@ final class InvalidConfigurationException extends ConfigurationFailure
 
     public static function emptyResourceType(): self
     {
-        return new self(AzCode::EmptyResourceType, 'A resource type key must not be empty; use PolicyDescriptor::GLOBAL for global policies.');
+        return new self(AzCode::EmptyResourceType, 'A resource type key must not be empty; register a policy for every type with withGlobalPolicy().');
     }
 
     public static function emptyComposite(): self

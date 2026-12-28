@@ -10,9 +10,9 @@ composer security    # validate, audit of both locks, secret scan, fail-closed s
 composer sbom        # CycloneDX 1.5 SBOM from composer.lock
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install 1.8.0 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug.
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install the release that `.github/workflows/ci.yml` pins by version and SHA-256. Mutation testing needs pcov or Xdebug.
 
-## Gates (KaririCode Spec V4.3.3 §29.1)
+## Gates (KaririCode Spec V4.11.0 §29.1)
 
 | Script | Passes when |
 |---|---|
@@ -24,9 +24,9 @@ composer sbom        # CycloneDX 1.5 SBOM from composer.lock
 | `composer mutation` | MSI and covered MSI ≥ 80 |
 | `composer security` | valid manifest, no advisories, no secrets, fail-closed suite green |
 
-Update `docs/quality/QD-V433-COMPLIANCE.md` when a gate result changes.
+Update the newest record in `docs/quality` when a gate result changes.
 
-## Rules (ARFA 1.3 Level 1 · Spec V4.3.3)
+## Rules (ARFA 1.3 Level 1 · Spec V4.11.0)
 
 - `declare(strict_types=1)`; one type per file; concrete classes `final`; value objects, events, configuration and attributes `final readonly`; enums pure, except the code table `AzCode`.
 - No `*Interface`, `*Manager`, `*Helper`, `*Util` names; no `toArray()`/`fromArray()`/`jsonSerialize()`; no `getX()`/`setX()` accessors; no static properties; no property hooks in classes; inheritance depth ≤ 2.
@@ -46,7 +46,10 @@ Update `docs/quality/QD-V433-COMPLIANCE.md` when a gate result changes.
 | 7330–7339 | `AuditFailedException` | Runtime |
 | 7340–7349 | `InvalidContextException` | Validation |
 | 7350–7369 | `InvalidConfigurationException` | Configuration |
-| 7370–7499 | reserved | — |
+| 7370 | `AccessDeniedException` | PermissionDenied |
+| 7371 | `AuthenticationRequiredException` | Unauthenticated |
+| 7372 | `IdentityMissingException` | Configuration |
+| 7373–7499 | reserved | — |
 
 The ecosystem registry of record is CODE-BLOCKS.md of kariricode/exception; `CodeBlockRegistryTest` checks the AZ row.
 

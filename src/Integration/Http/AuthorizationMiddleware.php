@@ -46,13 +46,23 @@ use Psr\Http\Server\RequestHandlerInterface;
  *
  * Example:
  *
- *     $middleware = new AuthorizationMiddleware(
- *         authorizer: $authorizer,
- *         context: static fn(ServerRequestInterface $request, Identity $identity): ?AuthorizationContext => match ($request->getAttribute('_route')) {
- *             'invoices.approve' => new AuthorizationContext($identity, 'invoice.approve', ResourceIdentifier::of('invoice', (string) $request->getAttribute('id'))),
- *             default => null,
- *         },
- *     );
+ * ```php
+ * // illustrative: needs the application's PSR-7 request and handler, no implementation is installed
+ * use KaririCode\Authorization\Integration\Http\AuthorizationMiddleware;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Contract\Security\Identity;
+ * use Psr\Http\Message\ServerRequestInterface;
+ *
+ * $middleware = new AuthorizationMiddleware(
+ *     authorizer: $authorizer,
+ *     context: static fn (ServerRequestInterface $request, Identity $identity) =>
+ *         $request->getAttribute('_route') === 'invoices.approve'
+ *             ? new AuthorizationContext($identity, 'invoice.approve')
+ *             : null,   // nothing to authorize on this route
+ * );
+ *
+ * $response = $middleware->process($request, $handler);   // throws when the authorizer refuses
+ * ```
  *
  * References: ARFA 1.3 P4; RFC 9110 §15.5.2 and §15.5.4; OWASP ASVS 5.0
  * 8.2.1 and 8.3.1; kariricode/http ADR-008; ADR-012.

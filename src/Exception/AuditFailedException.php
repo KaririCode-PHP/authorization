@@ -22,7 +22,39 @@ use KaririCode\Exception\RuntimeException;
  *
  * Example:
  *
- *     catch (AuditFailedException $e) { $alerts->page('authz audit down', ['sinks' => count($e->failures)]); }
+ * ```php
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Exception\AuditFailedException;
+ * use KaririCode\Authorization\Integration\LoggingBridge;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $audit = new LoggingBridge(
+ *     info: fn () => throw new RuntimeException('log disk full'),
+ *     warning: fn () => throw new RuntimeException('log disk full'),
+ * );
+ * $authorizer = new LayeredAuthorizer(new PolicyRegistry(), $audit);
+ *
+ * try {
+ *     $authorizer->can($identity, 'invoice.approve');
+ * } catch (AuditFailedException $refused) {
+ *     assert(count($refused->failures) === 1);   // the decision is withheld
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: OWASP ASVS 5.0 16.5.3; NIST SP 800-53 AU-5; ADR-005.
  *

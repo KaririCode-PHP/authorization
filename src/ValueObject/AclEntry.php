@@ -22,8 +22,21 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     $entry = new AclEntry('user-7', ResourceIdentifier::of('report', '42'), [Permission::of('report.view')]);
- *     $entry->grants('report.view', $context->requestedAt); // true
+ * ```php
+ * use KaririCode\Authorization\ValueObject\AclEntry;
+ * use KaririCode\Authorization\ValueObject\Permission;
+ * use KaririCode\Authorization\ValueObject\ResourceIdentifier;
+ *
+ * $entry = new AclEntry(
+ *     'user-7',
+ *     ResourceIdentifier::of('report', '42'),
+ *     [Permission::of('report.view')],
+ *     new DateTimeImmutable('2026-12-31'),
+ * );
+ *
+ * assert($entry->grants('report.view', new DateTimeImmutable('2026-12-01')));
+ * assert(!$entry->grants('report.view', new DateTimeImmutable('2027-01-01')));   // expired
+ * ```
  *
  * References: OWASP ASVS 5.0 8.2.2; ADR-001.
  *

@@ -10,10 +10,11 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 // Metadata only — enforced by the host's authorization middleware.
 
 /**
- * Declares the role(s) a handler requires. Middleware evaluates it with
- * RoleHierarchy::satisfies(), so inherited roles count ("admin" satisfies a
- * requirement for "editor"); prefer #[RequiresPermission] for fine-grained
- * checks.
+ * Declares the role(s) a handler requires. It is metadata: nothing in this
+ * package reads it, so it protects nothing until a middleware of your
+ * application checks it. Check it with RoleHierarchy::satisfies(), so that
+ * inherited roles count ("admin" satisfies a requirement for "editor");
+ * prefer #[RequiresPermission] for fine-grained checks.
  *
  * Preconditions: at least one non-empty role name (7357 otherwise); an empty
  * set with requireAll would pass vacuously.
@@ -24,8 +25,20 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     #[RequiresRole(['editor', 'moderator'])]
- *     public function publish(Request $request, string $id): Response {}
+ * ```php
+ * use KaririCode\Authorization\Attribute\RequiresRole;
+ *
+ * class InvoiceController
+ * {
+ *     #[RequiresRole(['accountant', 'manager'])]
+ *     public function approve(): void {}
+ * }
+ *
+ * $method = new ReflectionMethod(InvoiceController::class, 'approve');
+ * $required = $method->getAttributes(RequiresRole::class)[0]->newInstance();
+ *
+ * assert($required->roles === ['accountant', 'manager'] && !$required->requireAll);
+ * ```
  *
  * References: ANSI/INCITS 359-2004 (hierarchical RBAC); Spec V4.3.3 §30.
  *

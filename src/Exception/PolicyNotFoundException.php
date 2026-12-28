@@ -23,7 +23,20 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  *
  * Example:
  *
- *     $policy = $registry->findByName($name) ?? throw PolicyNotFoundException::byName($name);
+ * ```php
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Exception\PolicyNotFoundException;
+ *
+ * $registry = new PolicyRegistry();
+ *
+ * try {
+ *     $registry->findByName('InvoicePolicy')
+ *         ?? throw PolicyNotFoundException::byName('InvoicePolicy');
+ * } catch (PolicyNotFoundException $refused) {
+ *     assert($refused->policyName === 'InvoicePolicy');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.3.3 §8.4, §9.3 (E-036).
  *

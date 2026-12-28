@@ -3,14 +3,14 @@
 | Field | Value |
 |---|---|
 | Component | `kariricode/authorization` |
-| Version | 5.2.0 |
+| Version | 5.3.0 |
 | Architecture | ARFA 1.3 — Level 1 (Structural: P1, P4, P5) |
-| Code quality | KaririCode Specification V4.3.3 |
+| Code quality | KaririCode Specification 4.11.0 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
 | Ecosystem contracts | `kariricode/contract` ^2.14 (`Security\Identity`, `Exception\*`) |
 | Error codes | 7300–7499, prefix AZ (`Exception\AzCode`), as CODE-BLOCKS.md of kariricode/exception registers it; messages prefixed `[AZ_73xx]` |
 | PHP | ^8.4 |
-| Status | Revised 2026-12-18 (the HTTP edge, ADR-012) |
+| Status | Revised 2026-12-28 (what the attributes do and do not do) |
 
 ## 1. Purpose and Scope
 
@@ -51,7 +51,7 @@ authorize(context)
 | I6 | Non-applicable policies never vote | `CompositePolicyTest::itIgnoresDelegatesThatDoNotApply` |
 | I7 | ACL expiry is evaluated at `AuthorizationContext::$requestedAt` | `aclIsEvaluatedAtTheContextInstant` |
 
-Anonymous callers are identities (`isAnonymous()`), never null; they hold no roles or scopes and receive only what a policy grants.
+Anonymous callers are identities (`isAnonymous()`), never null; they hold no roles or scopes and receive only what a policy, the permission loader or the ACL loader grants.
 
 ## 4. Contracts
 
@@ -62,9 +62,9 @@ Anonymous callers are identities (`isAnonymous()`), never null; they hold no rol
 | `Core\Policy` | `evaluate()`, `appliesTo()`, `policyName()` | `AbstractPolicy` subclasses, `CompositePolicy`, `Always*Policy` |
 | `PolicyProvider` | `resolveForContext()`, `findByName()` (nullable, E-036), `descriptors()` | `Core\PolicyRegistry` |
 | `PermissionLoader` | `loadForIdentity()`, `hasPermission()` | application |
-| `AclLoader` | `loadForResource()`, `hasAclPermission(…, $at)` | application |
+| `AclLoader` | `loadForResource()`, `hasAclPermission(…, $at)`, called with named arguments: keep the parameter names | application |
 | `RoleLoader` | `loadByName()`, `loadMany()` | application |
-| `AuthorizationAuditLogger` | `recordDecision()`, `recordBypass()` | `Integration\*Bridge`, composite |
+| `AuthorizationAuditLogger` | `recordDecision()`, `recordBypass()`, the second called with named arguments: keep the parameter names | `Integration\*Bridge`, composite |
 | `ResourceOwner` | properties `$resourceType`, `$resourceId` `{ get; }` | domain entities |
 
 ### 4.1 The HTTP edge
@@ -146,13 +146,13 @@ Log fields: `event.type`, `actor.id` (the identity's `subject`), `actor.anonymou
 | Req. | Level | How the component supports it | Coverage |
 |---|---|---|---|
 | 8.1.1 | 1 | Rule model documented here and in ADR-001/002 | shared |
-| 8.2.1 | 1 | Permissions via RBAC and `#[RequiresPermission]`; closed-world deny | yes |
+| 8.2.1 | 1 | Permissions via RBAC; closed-world deny. `#[RequiresPermission]` only declares a need: the application's middleware enforces it | yes |
 | 8.2.2 | 1 | Instance policies and ACL; policy Deny terminal over role grants | yes |
 | 8.2.3 | 2 | Field-level rules only by action naming (`invoice.amount.write`) | partial |
 | 8.3.1 | 1 | Server-side library; attributes must be trusted server facts | yes |
 | 8.3.2 | 3 | Revocation latency depends on caches; guidance in `CacheBridge`/`PermissionLoader` | guidance |
-| 8.4.1 | 2 | Tenant-scoped loaders, tenant-boundary policy pattern, bypass opt-in | yes (with app policy) |
-| 10.3.2 | 2 | Token scopes in decisions via `#[RequiresScope]` or `Identity::hasScope()` in policies | yes (with edge) |
+| 8.4.1 | 2 | Global policies run for every resource type, before RBAC and ACL; bypass opt-in. The tenant-boundary policy and tenant-scoped loaders are the application's | yes (with app policy and loaders) |
+| 10.3.2 | 2 | `Identity::hasScope()` in the application's policies. `#[RequiresScope]` only declares a need: the application's middleware enforces it | yes (with app policy or middleware) |
 | 10.3.3 | 2 | ACL and loaders key on `subject`; multi-issuer deployments combine `iss` + `sub` | guidance |
 | 16.2.1 | ≤2 | who / what / where / when in every record | yes |
 | 16.2.2 | ≤2 | offset-qualified ISO 8601 timestamps | yes |
@@ -173,9 +173,10 @@ Threat model: `docs/security/THREAT-MODEL.md` (Spec V4.3.3 §24).
 | P4 Protocol Agnosticism | ✓ | no transport types outside `Integration\Http`; denial is a result; the PSR-15 edge throws contract families that each protocol encodes (ADR-012); attributes are metadata |
 | P5 Continuous Observability | partial | structured logs and domain events correlated by `correlationId`; metrics derivable from events; traces and profiles are host concerns |
 
-## 10. Quality Gate (Spec V4.3.3 §29.1)
+## 10. Quality Gate (Specification §29.1)
 
-Toolchain and rationale: ADR-008 and ADR-009. Measured results and open release items: `docs/quality/QD-V433-COMPLIANCE.md`.
+Toolchain and rationale: ADR-008 and ADR-009. The results of this version are in
+[QD-V4110-COMPLIANCE](../quality/QD-V4110-COMPLIANCE.md); the table keeps those of 2026-11-27, of version 4.0.0.
 
 | Check | Command | Criterion | Result (2026-11-27, PHP 8.4.28) |
 |---|---|---|---|
@@ -219,7 +220,7 @@ Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conforma
 | Dependency | Coupling | Note |
 |---|---|---|
 | `kariricode/contract` ^2.14 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation, PermissionDenied, Unauthenticated}` | runtime dependency (Spec V4.3.3 §31) |
-| `kariricode/exception` ^2.1 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `PermissionDeniedException`, `UnauthenticatedException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010, ADR-012) |
+| `kariricode/exception` ^3.0 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `PermissionDeniedException`, `UnauthenticatedException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010, ADR-012) |
 | `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/http-server-middleware` ^1.0 | the interfaces `AuthorizationMiddleware` implements and reads | runtime dependency, interfaces only (ADR-012) |
 | `kariricode/authenticator` | none at compile time | produces the `Identity` this component consumes |
 | `Contract\Context\ContextStorage` | none at compile time | the edge reads `find(Identity::class)` and passes it to `can()` |
@@ -229,7 +230,7 @@ Open: no `Provider/` yet. When the kernel consumes `Contract\DI\ServiceProvider`
 
 ## 14. Performance
 
-No benchmarks exist; no latency figures are claimed. Per decision: one `appliesTo()` per candidate policy, at most one `evaluate()` per applicable policy (lazy), at most one RBAC and one ACL lookup, and one audit call. Latency is dominated by loader and sink I/O.
+No latency figures are claimed; `composer perf-cachegrind` counts the instructions of a policy decision and of the RBAC fallback (ADR-011). Per decision: one `appliesTo()` per candidate policy, at most one `evaluate()` per applicable policy (lazy), at most one RBAC and one ACL lookup, and one audit call. Latency is dominated by loader and sink I/O.
 
 ## 15. Revision History
 
@@ -242,6 +243,7 @@ No benchmarks exist; no latency figures are claimed. Per decision: one `appliesT
 | 2026-11-27 | Toolchain through KaririCode Devkit, committed lock (ADR-009); exceptions on the kariricode/exception bases with the codes in `AzCode` (ADR-010) |
 | 2026-12-17 | Specification 4.8.1: identifiers as typed data, instruction lanes (ADR-011) |
 | 2026-12-18 | The HTTP edge: `AuthorizationMiddleware`, codes 7370–7372 on the PermissionDenied, Unauthenticated and Configuration families, PSR-7/PSR-15 interfaces (ADR-012) |
+| 2026-12-28 | Corrections: the `#[Requires…]` attributes are declarations, not controls; the named arguments of two contracts |
 
 ## 16. References
 

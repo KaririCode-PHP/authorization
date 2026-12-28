@@ -21,9 +21,14 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     foreach ($registry->descriptors() as $descriptor) {
- *         echo $descriptor->resourceType, ' -> ', $descriptor->policyName, "\n";
- *     }
+ * ```php
+ * use KaririCode\Authorization\ValueObject\PolicyDescriptor;
+ *
+ * $descriptor = new PolicyDescriptor('InvoicePolicy', 'invoice', ['invoice.approve']);
+ *
+ * assert($descriptor->governs('invoice.approve'));
+ * assert(!$descriptor->governs('invoice.delete'));
+ * ```
  *
  * References: ADR-001.
  *
@@ -33,7 +38,7 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  */
 final readonly class PolicyDescriptor
 {
-    /** Resource type key of policies registered for every context. */
+    /** What descriptors() shows as the type of a global policy; not a key for withTypePolicy(). */
     public const string GLOBAL = '*';
 
     /**

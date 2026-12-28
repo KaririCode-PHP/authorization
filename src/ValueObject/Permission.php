@@ -22,7 +22,14 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     Permission::of('post.publish', 'Publish any post')->inScope('post'); // true
+ * ```php
+ * use KaririCode\Authorization\ValueObject\Permission;
+ *
+ * $permission = Permission::of('post.publish', 'Publish any post');
+ *
+ * assert($permission->scope === 'post' && $permission->inScope('post'));
+ * assert($permission->equals(Permission::of('post.publish')));
+ * ```
  *
  * References: ANSI/INCITS 359-2004; Spec V4.3.3 §6.
  *

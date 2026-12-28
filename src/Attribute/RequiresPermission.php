@@ -10,8 +10,9 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 // Metadata only — enforced by the host's authorization middleware.
 
 /**
- * Declares the permission(s) a handler requires; the host's middleware
- * checks them with Authorizer::can() before invoking the handler.
+ * Declares the permission(s) a handler requires. It is metadata: nothing in
+ * this package reads it, so it protects nothing until a middleware of your
+ * application checks it with Authorizer::can() before the handler runs.
  *
  * Preconditions: at least one non-empty permission name. An empty set would
  * make requireAll vacuously true (fail open) and is rejected with
@@ -23,8 +24,20 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
+ * ```php
+ * use KaririCode\Authorization\Attribute\RequiresPermission;
+ *
+ * class InvoiceController
+ * {
  *     #[RequiresPermission(['invoice.delete', 'billing.manage'], requireAll: true)]
- *     public function destroy(Request $request, string $id): Response {}
+ *     public function destroy(): void {}
+ * }
+ *
+ * $method = new ReflectionMethod(InvoiceController::class, 'destroy');
+ * $required = $method->getAttributes(RequiresPermission::class)[0]->newInstance();
+ *
+ * assert($required->permissions === ['invoice.delete', 'billing.manage'] && $required->requireAll);
+ * ```
  *
  * References: OWASP ASVS 5.0 8.2.1; Spec V4.3.3 §30 (attributes as
  * metadata).

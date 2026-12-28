@@ -24,8 +24,16 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  *
  * Example:
  *
- *     $policies = $provider->resolveForContext($context);
- *     $named    = $provider->findByName('PostPolicy');
+ * ```php
+ * use KaririCode\Authorization\Core\Policy\AlwaysGrantPolicy;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ *
+ * $provider = new PolicyRegistry()->withTypePolicy('status-page', new AlwaysGrantPolicy());
+ *
+ * assert($provider->findByName('AlwaysGrantPolicy') instanceof AlwaysGrantPolicy);
+ * assert($provider->findByName('InvoicePolicy') === null);
+ * assert($provider->descriptors()[0]->resourceType === 'status-page');
+ * ```
  *
  * References: Spec V4.3.3 §9.3 (E-036); ADR-001.
  *

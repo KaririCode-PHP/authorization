@@ -11,8 +11,9 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
 // ── AbstractPolicy ───────────────────────────────────────────────────
 
 /**
- * Template for resource policies: guarantees abstention outside the
- * policy's scope and offers verdict helpers attributed to the policy.
+ * Extend it to write one access rule of your application, such as "only the
+ * owner may delete a post". It abstains outside the policy's scope and
+ * offers verdict helpers attributed to the policy.
  *
  * Subclasses implement policyName(), appliesTo() and evaluateAction();
  * evaluate() is final and runs appliesTo, before(), evaluateAction().
@@ -26,15 +27,44 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
+ * ```php
+ * use KaririCode\Authorization\Core\Policy\AbstractPolicy;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Authorization\ValueObject\AuthorizationResult;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $ownership = new class extends AbstractPolicy {
+ *     public function appliesTo(AuthorizationContext $context): bool
+ *     {
+ *         return $context->action === 'post.delete';
+ *     }
+ *
+ *     public function policyName(): string { return 'PostOwnership'; }
+ *
  *     protected function evaluateAction(AuthorizationContext $context): AuthorizationResult
  *     {
- *         return match ($context->action) {
- *             'post.delete' => $context->attribute('ownerId') === $context->identity->subject
- *                 ? $this->granted('Owner may delete.', $context)
- *                 : $this->denied('Only the owner may delete.', $context),
- *             default => $this->abstain($context),
- *         };
+ *         return $context->attribute('ownerId') === $context->identity->subject
+ *             ? $this->granted('Owner may delete.', $context)
+ *             : $this->denied('Only the owner may delete.', $context);
  *     }
+ * };
+ * $context = new AuthorizationContext($identity, 'post.delete', attributes: ['ownerId' => 'user-7']);
+ *
+ * assert($ownership->evaluate($context)->isGranted());
+ * ```
  *
  * References: Gamma et al., Design Patterns (1994), Template Method; ADR-001.
  *

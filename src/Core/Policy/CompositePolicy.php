@@ -29,7 +29,36 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $billing = new CompositePolicy([new TwoPersonRulePolicy(), new AmountLimitPolicy()], AccessStrategy::AllOf, 'BillingApproval');
+ * ```php
+ * use KaririCode\Authorization\Core\Policy\AlwaysDenyPolicy;
+ * use KaririCode\Authorization\Core\Policy\AlwaysGrantPolicy;
+ * use KaririCode\Authorization\Core\Policy\CompositePolicy;
+ * use KaririCode\Authorization\Enum\AccessStrategy;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $billing = new CompositePolicy(
+ *     [new AlwaysGrantPolicy(), new AlwaysDenyPolicy('Export is frozen.')],
+ *     AccessStrategy::DenyOverrides,
+ *     'BillingExport',
+ * );
+ * $context = new AuthorizationContext($identity, 'report.export');
+ *
+ * assert($billing->evaluate($context)->reason === 'Export is frozen.');
+ * ```
  *
  * References: OASIS XACML 3.0 Appendix C; ADR-002.
  *

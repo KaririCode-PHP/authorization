@@ -18,13 +18,52 @@ use KaririCode\Contract\Security\Identity;
  * by tenant. Cached grants delay revocation: keep TTLs short or evict on
  * role change (OWASP ASVS 5.0 8.3.2).
  *
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Authorization\Contract\PermissionLoader;
+ * use KaririCode\Authorization\Core\FallbackLayers;
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Integration\LoggingBridge;
+ * use KaririCode\Authorization\ValueObject\Permission;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $rbac = new class implements PermissionLoader {
+ *     public function loadForIdentity(Identity $identity): array
+ *     {
+ *         return $identity->hasRole('editor') ? [Permission::of('post.edit')] : [];
+ *     }
+ *
+ *     public function hasPermission(Identity $identity, string $permissionName): bool
+ *     {
+ *         $held = $this->loadForIdentity($identity);
+ *
+ *         return array_any($held, fn (Permission $p) => $p->name === $permissionName);
+ *     }
+ * };
+ * $audit = new LoggingBridge(info: fn () => null, warning: fn () => null);
+ *
+ * $authorizer = new LayeredAuthorizer(new PolicyRegistry(), $audit, new FallbackLayers($rbac));
+ * assert($authorizer->can($identity, 'post.edit'));
+ * ```
+ *
  * Thread-safety: implementations must be safe to share across requests.
  *
  * Side effects: implementations typically query a database or a cache.
- *
- * Example:
- *
- *     $permissionLoader->hasPermission($identity, 'post.publish'); // bool
  *
  * References: ANSI/INCITS 359-2004; OWASP ASVS 5.0 8.2.1, 8.3.2.
  *

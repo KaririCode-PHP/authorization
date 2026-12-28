@@ -23,7 +23,25 @@ Security-relevant behaviour of this package:
 - the role bypass is disabled unless configured and never applies to anonymous identities;
 - every decision is audited before it is returned; if the audit sink fails, the decision is withheld (fail closed);
 - denials are results, not exceptions; exception messages never echo request data (Spec V4.3.3 E-047);
-- OAuth scopes can be required next to permissions (OWASP ASVS 5.0 10.3.2).
+- a policy can require OAuth scopes with `Identity::hasScope()` (OWASP ASVS 5.0 10.3.2); the `#[Requires…]` attributes only declare a requirement, and protect nothing until the application reads them.
+
+## Risk-based remediation targets
+
+For supported releases, a confirmed vulnerability in this package, in a runtime
+dependency or in the tools that build a release is corrected within these
+calendar days, counted from the day its severity is confirmed (ASVS 5.0 V15.1.1):
+
+| Priority | Remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+They are targets, not guarantees. Specification §24.6 applies as well: a report is
+acknowledged within 7 days and triaged within 14, in private, and disclosure is
+coordinated. A stricter deadline of another policy comes first. An exception
+records its reason, the mitigation, an owner and an expiry date.
 
 ## ASVS 5.0 requirement map
 
@@ -32,15 +50,15 @@ The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so 
 | Requirement | Level | What the package does | Left to the application | Evidence |
 |---|---|---|---|---|
 | V8.1.1 authorization documentation | 1 | `PolicyRegistry::descriptors()` lists every policy with its resource type; the threat model documents the decision pipeline | write down which permission, role or policy each function and data item needs | `descriptorsListEveryRegistration`, [THREAT-MODEL.md](docs/security/THREAT-MODEL.md) |
-| V8.2.1 function-level access | 1 | `#[RequiresPermission]`, `#[RequiresRole]` and `#[RequiresPolicy]` declare what a handler needs, with empty sets rejected; `LayeredAuthorizer` denies whatever no stage grants; `AuthorizationMiddleware` lets a request through only when the authorizer grants it, an abstention included in the refusals | map every route that needs a decision to its context in the middleware's closure | `nothingDecidingMeansImplicitDeny`, `attributesAreReadableThroughReflection`, `anEmptyPermissionSetWouldPassVacuouslyAndIsRejected`, `anAbstentionIsARefusal` |
+| V8.2.1 function-level access | 1 | `LayeredAuthorizer` denies whatever no stage grants; `AuthorizationMiddleware` lets a request through only when the authorizer grants it, an abstention included in the refusals | map every route that needs a decision to its context in the middleware's closure. `#[RequiresPermission]`, `#[RequiresRole]` and `#[RequiresPolicy]` are not a control: no code of this package reads them, so write the middleware that does | `nothingDecidingMeansImplicitDeny`, `anAbstentionIsARefusal` |
 | V8.2.2 data-specific access (IDOR, BOLA) | 1 | decisions take the resource (`ResourceIdentifier` or `ResourceOwner`); policies run before RBAC and ACL, and a policy denial is terminal, so no role grant overrides an ownership rule; malformed references are rejected | write the ownership policies and pass the resource on every call | `aPolicyDenyIsTerminalEvenWhenRbacWouldGrant`, `aMalformedResourceReferenceIsRejected` |
 | V8.3.1 trusted service layer | 1 | decides on the server, over the `Identity` the authenticator produced; the HTTP edge refuses a request that reaches it without one instead of treating it as anonymous | build ABAC attributes from server-side data, never copy them from the request; run authentication before the edge | [THREAT-MODEL.md](docs/security/THREAT-MODEL.md), residual risks; `aRequestWithoutAnIdentityFailsAsAConfigurationError` |
-| V8.4.1 cross-tenant controls | 2 | role lookups take the tenant (`RoleLoader::loadByName()`); global policies, such as a tenant boundary, run for every resource type; the role bypass is off unless configured and never applies to anonymous callers | write the tenant-boundary policy; scope cache keys by tenant (`CacheBridge`) | `resolutionIsTypeSpecificFirstThenGlobalFilteredAndDeduplicated`, `aRealisticSaasScenarioProducesTheExpectedDecisionsAndTrail`, `theRoleBypassIsDisabledByDefault`, `anAnonymousCallerNeverBypassesEvenIfItReportsTheRole` |
-| V10.3.2 delegated authorization (scopes) | 2 | `#[RequiresScope]` declares token scopes that are all required next to the permission | check the token's `scope` claim in the middleware | `scopesAreAllRequiredAndNeverEmpty` |
+| V8.4.1 cross-tenant controls | 2 | global policies, such as a tenant boundary, run for every resource type, before roles and access entries; the role bypass is off unless configured and never applies to anonymous callers | write the tenant-boundary policy; make the `PermissionLoader` and the `AclLoader` look up by tenant (`RoleLoader` takes a tenant id, but no code of this package calls it); scope cache keys by tenant (`CacheBridge`) | `resolutionIsTypeSpecificFirstThenGlobalFilteredAndDeduplicated`, `aRealisticSaasScenarioProducesTheExpectedDecisionsAndTrail`, `theRoleBypassIsDisabledByDefault`, `anAnonymousCallerNeverBypassesEvenIfItReportsTheRole` |
+| V10.3.2 delegated authorization (scopes) | 2 | no control: `#[RequiresScope]` declares the token scopes a handler needs and refuses an empty list, but no code of this package reads it | read the attribute and check the scopes in a middleware, or call `Identity::hasScope()` in a policy | `scopesAreAllRequiredAndNeverEmpty` (the declaration only) |
 | V16.2.1, V16.2.2 log metadata | 2 | `LoggingBridge` records who, what, where and when: subject, tenant, action, resource, decision, policy, reason, correlation id and a timestamp with its UTC offset | — | `logRecordsCarryWhoWhatWhereWhenAtTheRightLevel`, `bypassRecordsCarryTheFullLogSchema` |
 | V16.2.5 sensitive data in logs | 2 | the record holds the fields above only: no ABAC attributes and no claim but the tenant | keep `authz.reason` away from end users | `LoggingBridge::fields()` |
 | V16.3.2 failed authorization logged | 2 | every decision is audited before it is returned, denials and bypasses at warning, grants at info (also the level 3 wording: all decisions) | wire an audit sink | `aPolicyGrantIsReturnedAndAudited`, `anOptInBypassSkipsPoliciesAndIsAuditedAsBypass` |
 | V16.5.1 generic error messages | 2 | the authorizer returns denials as results; the HTTP edge throws them as PermissionDenied or Unauthenticated with a fixed message, the action kept as typed data; no exception message carries request data (E-047) | install an error boundary that answers them with problem details (kariricode/http `ProblemDetailsMiddleware`) | `everyMessageCarriesItsCodePrefixAndNoRequestData`, `aResourceIdentifierNeverReachesTheMessage`, `anAuthenticatedIdentityThatIsRefusedIsAccessDenied` |
 | V16.5.3 fail securely | 2 | an audit failure withholds the decision; exceptions from policies and loaders propagate; no `catch` fails open | answer `AuditFailedException` with 503 and alert | `anAuditFailureWithholdsTheDecision`, `anAuditFailureOnTheBypassPathAlsoFailsClosed`, `throwSitesUseNamedFactoriesAndNoCatchFailsOpen` |
 
-Threat model: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [docs/quality/QD-V433-COMPLIANCE.md](docs/quality/QD-V433-COMPLIANCE.md).
+Threat model: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality record: [docs/quality/QD-V4110-COMPLIANCE.md](docs/quality/QD-V4110-COMPLIANCE.md).

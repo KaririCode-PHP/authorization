@@ -9,12 +9,14 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 // ── Requires Policy Attribute ────────────────────────────────────────
 
 /**
- * Declares a named policy the middleware evaluates directly, bypassing the
- * type-based resolution of PolicyRegistry.
+ * Declares the named policy a handler requires, whatever the resource type.
+ * It is metadata: nothing in this package reads it, so it protects nothing
+ * until a middleware of your application evaluates it.
  *
  * Preconditions: a non-empty policy name (InvalidConfigurationException 7360
- * otherwise). The middleware resolves it with PolicyProvider::findByName()
- * and fails closed with PolicyNotFoundException::byName() when it is missing.
+ * otherwise). Your middleware resolves it with PolicyProvider::findByName()
+ * and must refuse the request when that returns null, for example with
+ * PolicyNotFoundException::byName().
  *
  * Thread-safety: immutable attribute value.
  *
@@ -22,8 +24,20 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     #[RequiresPolicy('PostPolicy', action: 'post.publish')]
- *     public function publish(Request $request, string $id): Response {}
+ * ```php
+ * use KaririCode\Authorization\Attribute\RequiresPolicy;
+ *
+ * class InvoiceController
+ * {
+ *     #[RequiresPolicy('InvoicePolicy', action: 'invoice.approve')]
+ *     public function approve(): void {}
+ * }
+ *
+ * $method = new ReflectionMethod(InvoiceController::class, 'approve');
+ * $required = $method->getAttributes(RequiresPolicy::class)[0]->newInstance();
+ *
+ * assert($required->policyName === 'InvoicePolicy' && $required->action === 'invoice.approve');
+ * ```
  *
  * References: Spec V4.3.3 §9.3 (find() returns null, E-036).
  *

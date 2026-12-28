@@ -5,13 +5,61 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [5.3.0] — 2026-12-28
+
+### Fixed
+
+- `RoleHierarchy` accepts a role with a numeric name, such as `'1'`, and
+  `PolicyRegistry::descriptors()` lists a policy of a numeric resource type.
+  Both raised a `TypeError`; the decisions for such a type were right.
+- The message of 7352 (empty resource type) names `withGlobalPolicy()`. It named
+  `PolicyDescriptor::GLOBAL`, which is not a key for `withTypePolicy()`.
+
 ### Changed
 
-- Documentation: the README, SPEC-001 §4.1 and `AuthorizationMiddleware`
-  recommend deciding by the route (`_route`) instead of the path. A path has
-  other spellings, such as `//invoices/7`, that a comparison in the
-  Authorization slot can miss; there, the closure returns null only for the
-  paths known to be public.
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- The README, SPEC-001 §4.1 and `AuthorizationMiddleware` recommend deciding
+  by the route (`_route`) instead of the path. A path has other spellings, such
+  as `//invoices/7`, that a comparison in the Authorization slot can miss;
+  there, the closure returns null only for the paths known to be public.
+- `AclLoader` and `AuthorizationAuditLogger` say that the library calls
+  `hasAclPermission()` and `recordBypass()` with named arguments: an
+  implementation keeps the parameter names of the interface.
+- SECURITY.md, the threat model and SPEC-001 no longer list the `#[Requires…]`
+  attributes as controls: no code of this package reads them.
+- The README and the docblocks say that a type policy is asked only when the
+  call names a resource of that type, and that `'*'` is not a wildcard in
+  `withTypePolicy()`.
+- SECURITY.md and SPEC-001 no longer list `RoleLoader` as a tenant control: no
+  code of this package calls it.
+- The README opens with what the library is for, its use cases and its
+  feature families (Specification 4.11.0 §17.2, E-101).
+
+### Tests
+
+- The `fail-closed` group covers the refusals of `AuthorizationMiddleware`, and
+  new tests cover the scope, the verdicts and the pre-check of a policy and the
+  two constant policies.
+- The build checks cognitive complexity with KaririCode Devkit (Specification
+  4.10.1, E-099).
+
+## [5.2.1] — 2026-12-20
+
+### Documentation
+
+- Route private vulnerability reports to security@kariricode.org and clarify the
+  support boundaries in `SECURITY.md`. No runtime changes.
 
 ## [5.2.0] — 2026-12-18
 
