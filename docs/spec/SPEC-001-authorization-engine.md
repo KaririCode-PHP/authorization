@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Component | `kariricode/authorization` |
-| Version | 5.2.2 |
+| Version | 5.3.0 |
 | Architecture | ARFA 1.3 — Level 1 (Structural: P1, P4, P5) |
 | Code quality | KaririCode Specification 4.11.0 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
@@ -220,7 +220,7 @@ Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conforma
 | Dependency | Coupling | Note |
 |---|---|---|
 | `kariricode/contract` ^2.14 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation, PermissionDenied, Unauthenticated}` | runtime dependency (Spec V4.3.3 §31) |
-| `kariricode/exception` ^2.1 or ^3.0 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `PermissionDeniedException`, `UnauthenticatedException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010, ADR-012) |
+| `kariricode/exception` ^3.0 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `PermissionDeniedException`, `UnauthenticatedException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010, ADR-012) |
 | `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/http-server-middleware` ^1.0 | the interfaces `AuthorizationMiddleware` implements and reads | runtime dependency, interfaces only (ADR-012) |
 | `kariricode/authenticator` | none at compile time | produces the `Identity` this component consumes |
 | `Contract\Context\ContextStorage` | none at compile time | the edge reads `find(Identity::class)` and passes it to `can()` |

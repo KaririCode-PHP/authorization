@@ -121,7 +121,7 @@ authorizer before it runs a tool.
 
 - PHP ^8.4
 - [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
-- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.1 or ^3.0
+- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^3.0
 - [psr/http-message](https://www.php-fig.org/psr/psr-7/) ^2.0, [psr/http-server-handler and psr/http-server-middleware](https://www.php-fig.org/psr/psr-15/) ^1.0 (interfaces only, for the HTTP edge)
 
 ## Installation
@@ -521,7 +521,7 @@ one grows more than 1% over the committed baseline. Run it with
 - [SPEC-001 — Authorization Engine](docs/spec/SPEC-001-authorization-engine.md)
 - [Architecture decision records](docs/adr) (12)
 - [Threat model](docs/security/THREAT-MODEL.md)
-- [QD-V4110-COMPLIANCE: kariricode/authorization 5.2.2](docs/quality/QD-V4110-COMPLIANCE.md)
+- [QD-V4110-COMPLIANCE: kariricode/authorization 5.3.0](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/authorization](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/authorization](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433 — Quality Compliance Report](docs/quality/QD-V433-COMPLIANCE.md)
