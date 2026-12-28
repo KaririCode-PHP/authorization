@@ -82,6 +82,15 @@ final class PolicyRegistryTest extends TestCase
         self::assertNull($registry->findByName('missing'));
     }
 
+    /** PHP turns the array key '42' into an integer; the descriptor gives the type as a string. */
+    #[Test]
+    public function descriptorsListAPolicyOfANumericType(): void
+    {
+        $registry = new PolicyRegistry()->withTypePolicy('42', new StubPolicy('answer', Decision::Denied));
+
+        self::assertSame('42', $registry->descriptors()[0]->resourceType);
+    }
+
     #[Test]
     public function everyRegistrationIsKeptInOrderAndIndexedByName(): void
     {

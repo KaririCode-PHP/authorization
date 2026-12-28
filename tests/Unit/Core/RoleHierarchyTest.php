@@ -31,17 +31,19 @@ final class RoleHierarchyTest extends TestCase
         self::assertTrue(new RoleHierarchy()->isEmpty());
     }
 
-    /** @return iterable<string, array{array<string, list<string>>}> */
+    /** @return iterable<string, array{array<array-key, list<string>>}> */
     public static function invalidHierarchies(): iterable
     {
         yield 'self inheritance' => [['admin' => ['admin']]];
+        yield 'self inheritance of a numeric name' => [['1' => ['1']]];
+        yield 'cycle of numeric names' => [['1' => ['2'], '2' => ['1']]];
         yield 'direct cycle' => [['a' => ['b'], 'b' => ['a']]];
         yield 'transitive cycle' => [['a' => ['b'], 'b' => ['c'], 'c' => ['a']]];
         yield 'empty parent' => [['admin' => ['']]];
         yield 'blank role' => [[' ' => ['viewer']]];
     }
 
-    /** @param array<string, list<string>> $inheritance */
+    /** @param array<array-key, list<string>> $inheritance */
     #[Test]
     #[DataProvider('invalidHierarchies')]
     public function invalidGraphsAreRejectedAtConstruction(array $inheritance): void
@@ -49,6 +51,16 @@ final class RoleHierarchyTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
 
         new RoleHierarchy($inheritance);
+    }
+
+    /** PHP turns the array key '1' into an integer; the role stays a string. */
+    #[Test]
+    public function aNumericRoleNameIsARoleLikeAnyOther(): void
+    {
+        $hierarchy = new RoleHierarchy(['1' => ['2'], '2' => ['viewer']]);
+
+        self::assertSame(['1', '2', 'viewer'], $hierarchy->expand('1'));
+        self::assertTrue($hierarchy->satisfies(['1'], 'viewer'));
     }
 
     #[Test]

@@ -47,11 +47,11 @@ final readonly class RoleHierarchy
     private const int VISITING = 1;
     private const int VISITED  = 2;
 
-    /** @var array<string, list<string>> Role → directly inherited roles */
+    /** @var array<array-key, list<string>> Role → directly inherited roles */
     private array $parents;
 
     /**
-     * @param array<string, list<string>> $inheritance Role → roles it inherits
+     * @param array<array-key, list<string>> $inheritance Role → roles it inherits; PHP makes a numeric name an integer key
      *
      * @throws InvalidConfigurationException On empty names, self-inheritance or a cycle
      */
@@ -59,6 +59,7 @@ final readonly class RoleHierarchy
     {
         $parents = [];
         foreach ($inheritance as $role => $inherited) {
+            $role = (string) $role;
             self::assertName($role);
             $parents[$role] = [];
             foreach ($inherited as $parent) {
@@ -138,7 +139,7 @@ final readonly class RoleHierarchy
     {
         $state = [];
         foreach (\array_keys($this->parents) as $role) {
-            $state = $this->visit(role: $role, state: $state, path: []);
+            $state = $this->visit(role: (string) $role, state: $state, path: []);
         }
     }
 

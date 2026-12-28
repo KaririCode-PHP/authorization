@@ -17,10 +17,11 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  * them, plus global policies applied to every context.
  *
  * Preconditions: policy names are unique across the registry
- * (InvalidConfigurationException 7351), because #[RequiresPolicy] dispatches
- * by name; the same instance may serve several types. Resource type keys are
- * non-empty (7352). Resolution order: type-specific first, then global; a
- * policy registered both ways is evaluated once.
+ * (InvalidConfigurationException 7351), because findByName() looks one up by
+ * its name; the same instance may serve several types. Resource type keys are
+ * non-empty (7352) and match exactly: `'*'` is no wildcard, so register a rule
+ * for every type with withGlobalPolicy(). Resolution order: type-specific
+ * first, then global; a policy registered both ways is evaluated once.
  *
  * Thread-safety: immutable; with*() return a new registry, so a shared
  * instance never changes mid-request (ARFA 1.3 P1).
@@ -51,7 +52,7 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  */
 final readonly class PolicyRegistry implements PolicyProvider, \Countable
 {
-    /** @var array<string, list<Policy>> */
+    /** @var array<array-key, list<Policy>> PHP makes a numeric type, such as '42', an integer key */
     private array $byType;
 
     /** @var list<Policy> */
@@ -61,8 +62,8 @@ final readonly class PolicyRegistry implements PolicyProvider, \Countable
     private array $byName;
 
     /**
-     * @param array<string, list<Policy>> $byType Policies keyed by `ResourceIdentifier::$type`
-     * @param list<Policy>                $global Policies applied to every context
+     * @param array<array-key, list<Policy>> $byType Policies keyed by `ResourceIdentifier::$type`
+     * @param list<Policy>                   $global Policies applied to every context
      *
      * @throws InvalidConfigurationException On an empty resource type or a policy-name collision
      */
@@ -125,7 +126,7 @@ final readonly class PolicyRegistry implements PolicyProvider, \Countable
         $descriptors = [];
         foreach ($this->byType as $resourceType => $policies) {
             foreach ($policies as $policy) {
-                $descriptors[] = new PolicyDescriptor($policy->policyName(), $resourceType);
+                $descriptors[] = new PolicyDescriptor($policy->policyName(), (string) $resourceType);
             }
         }
         foreach ($this->global as $policy) {
