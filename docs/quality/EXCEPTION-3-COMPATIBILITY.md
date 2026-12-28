@@ -16,3 +16,13 @@ DevKit PHAR SHA-256:
 e327eee05cedd853e5a043468ea4ba194b322067cb03e8df3648e28e92eba637.
 Local results are not independent admission; exact-candidate CI, security
 and remaining admission evidence are required.
+
+## Policy contract coverage
+
+The test-only follow-up exercises scope, verdict attribution and the policy
+pre-check contract, plus the two documented constant policies. Both published
+dependency ranges pass 154 tests and 2,824 assertions. PHPStan and Psalm pass.
+Full Xdebug 3.4.5 coverage on PHP 8.4.29: 456/475 lines (96.00%) and
+348/376 branches (92.55%); Core 249/249 lines and 191/193 branches.
+The runtime and instruction benchmark inputs are unchanged. Independent
+security admission and remote checks remain pending.

@@ -5,6 +5,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Tests
+
+- Exercise policy scope, verdict attribution, pre-check decisions and the
+  documented constant policies against both supported Exception ranges.
+
 ### Dependencies
 
 - Accept published Exception 3.x alongside the existing 2.x range.
