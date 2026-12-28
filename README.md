@@ -52,7 +52,7 @@ This component fixes the order once:
 
 - PHP ^8.4
 - [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
-- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.1
+- [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^2.1 or ^3.0
 - [psr/http-message](https://www.php-fig.org/psr/psr-7/) ^2.0, [psr/http-server-handler and psr/http-server-middleware](https://www.php-fig.org/psr/psr-15/) ^1.0 (interfaces only, for the HTTP edge)
 
 ## Installation
@@ -61,7 +61,7 @@ This component fixes the order once:
 composer require kariricode/authorization
 ```
 
-The runtime dependencies are `kariricode/contract` ^2.14, `kariricode/exception` ^2.1 (the exception bases and the code table) and the PSR-7 and PSR-15 interfaces the HTTP edge implements.
+The runtime dependencies are `kariricode/contract` ^2.14, `kariricode/exception` ^2.1 or ^3.0 (the exception bases and the code table) and the PSR-7 and PSR-15 interfaces the HTTP edge implements.
 
 ## Usage
 

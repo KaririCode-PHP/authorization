@@ -5,6 +5,10 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Dependencies
+
+- Accept published Exception 3.x alongside the existing 2.x range.
+
 ### Changed
 
 - Migrate to the admitted KaririCode DevKit 1.14.0 and its first-party
