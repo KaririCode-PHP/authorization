@@ -21,8 +21,26 @@ use KaririCode\Authorization\ValueObject\Role;
  *
  * Example:
  *
- *     $tenant = (string) $identity->claim('tenant_id', '');
- *     $roles  = $roleLoader->loadMany($identity->roles, $tenant);
+ * ```php
+ * use KaririCode\Authorization\Contract\RoleLoader;
+ * use KaririCode\Authorization\ValueObject\Permission;
+ * use KaririCode\Authorization\ValueObject\Role;
+ *
+ * $loader = new class implements RoleLoader {
+ *     public function loadByName(string $roleName, string $tenantId = ''): ?Role
+ *     {
+ *         return $roleName === 'editor' ? new Role('editor', [Permission::of('post.edit')]) : null;
+ *     }
+ *
+ *     public function loadMany(array $roleNames, string $tenantId = ''): array
+ *     {
+ *         return array_values(array_filter(array_map($this->loadByName(...), $roleNames)));
+ *     }
+ * };
+ * $roles = $loader->loadMany(['editor', 'ghost'], 'acme');
+ *
+ * assert(count($roles) === 1 && $roles[0]->hasPermission('post.edit'));
+ * ```
  *
  * References: ANSI/INCITS 359-2004; Spec V4.3.3 §9.3 (E-036).
  *

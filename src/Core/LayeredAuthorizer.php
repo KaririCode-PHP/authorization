@@ -42,8 +42,33 @@ use KaririCode\Contract\Security\Identity;
  *
  * Example:
  *
- *     $authorizer = new LayeredAuthorizer(policies: $registry, audit: $audit, fallback: new FallbackLayers(permissions: $rbac));
- *     $authorizer->can($identity, 'post.delete', 'post#42');
+ * ```php
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\Policy\AlwaysGrantPolicy;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Integration\LoggingBridge;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $audit = new LoggingBridge(info: fn () => null, warning: fn () => null);
+ * $registry = new PolicyRegistry()->withTypePolicy('post', new AlwaysGrantPolicy());
+ * $authorizer = new LayeredAuthorizer(policies: $registry, audit: $audit);
+ *
+ * $result = $authorizer->check($identity, 'post.delete', 'post#42');
+ * assert($result->isGranted() && $result->action === 'post.delete');
+ * ```
  *
  * References: OASIS XACML 3.0 (decision point); ADR-001, ADR-005, ADR-006.
  *

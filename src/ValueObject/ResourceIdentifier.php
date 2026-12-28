@@ -24,7 +24,14 @@ use KaririCode\Authorization\Exception\InvalidContextException;
  *
  * Example:
  *
- *     ResourceIdentifier::parse('invoice#42')->equals(ResourceIdentifier::of('invoice', '42')); // true
+ * ```php
+ * use KaririCode\Authorization\ValueObject\ResourceIdentifier;
+ *
+ * $invoice = ResourceIdentifier::parse('invoice#42');
+ *
+ * assert($invoice->equals(ResourceIdentifier::of('invoice', '42')));
+ * assert(!ResourceIdentifier::classLevel('invoice')->isInstanceLevel());
+ * ```
  *
  * References: Spec V4.3.3 §6 (illegal states unrepresentable); ADR-003.
  *

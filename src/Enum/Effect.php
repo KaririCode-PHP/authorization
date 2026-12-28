@@ -20,7 +20,13 @@ namespace KaririCode\Authorization\Enum;
  *
  * Example:
  *
- *     $verdict = $rule->effect->toDecision(); // Effect::Deny -> Decision::Denied
+ * ```php
+ * use KaririCode\Authorization\Enum\Decision;
+ * use KaririCode\Authorization\Enum\Effect;
+ *
+ * assert(Effect::Deny->toDecision() === Decision::Denied);
+ * assert(Effect::Allow->toDecision() === Decision::Granted);
+ * ```
  *
  * References: OASIS XACML 3.0 (EffectType).
  *

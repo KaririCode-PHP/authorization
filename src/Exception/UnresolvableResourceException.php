@@ -23,7 +23,19 @@ use KaririCode\Exception\NotFoundException;
  *
  * Example:
  *
- *     $post = $posts->find($id) ?? throw UnresolvableResourceException::notFound('post', $id);
+ * ```php
+ * use KaririCode\Authorization\Exception\AzCode;
+ * use KaririCode\Authorization\Exception\UnresolvableResourceException;
+ *
+ * $posts = ['41' => 'Release notes'];
+ *
+ * try {
+ *     $posts['42'] ?? throw UnresolvableResourceException::notFound('post', '42');
+ * } catch (UnresolvableResourceException $refused) {
+ *     assert($refused->errorCode === AzCode::UnresolvableResource && $refused->resourceId === '42');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.3.3 §8.4, E-047.
  *

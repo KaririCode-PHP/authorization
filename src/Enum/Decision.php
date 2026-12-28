@@ -23,9 +23,12 @@ namespace KaririCode\Authorization\Enum;
  *
  * Example:
  *
- *     if ($result->decision->isTerminal()) {
- *         return $result;
- *     }
+ * ```php
+ * use KaririCode\Authorization\Enum\Decision;
+ *
+ * assert(Decision::Denied->isDenied() && Decision::Denied->isTerminal());
+ * assert(Decision::Abstain->isTerminal() === false);   // the next layer decides
+ * ```
  *
  * References: OASIS XACML 3.0; OWASP Top 10:2025 A10.
  *

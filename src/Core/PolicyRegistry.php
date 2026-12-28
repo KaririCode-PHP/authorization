@@ -29,9 +29,19 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  *
  * Example:
  *
- *     $registry = new PolicyRegistry()
- *         ->withTypePolicy('post', new PostOwnershipPolicy())
- *         ->withGlobalPolicy(new TenantBoundaryPolicy());
+ * ```php
+ * use KaririCode\Authorization\Core\Policy\AlwaysDenyPolicy;
+ * use KaririCode\Authorization\Core\Policy\AlwaysGrantPolicy;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ *
+ * $empty = new PolicyRegistry();
+ * $registry = $empty
+ *     ->withTypePolicy('post', new AlwaysGrantPolicy())
+ *     ->withGlobalPolicy(new AlwaysDenyPolicy());
+ *
+ * assert($registry->hasType('post') && count($registry) === 2);
+ * assert(count($empty) === 0);   // every with*() returns a new registry
+ * ```
  *
  * References: ARFA 1.3 P1; Spec V4.3.3 §12; ADR-001.
  *

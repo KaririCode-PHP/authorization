@@ -23,7 +23,19 @@ use KaririCode\Exception\UnauthenticatedException;
  *
  * Example:
  *
- *     $identity->isAnonymous() && throw AuthenticationRequiredException::forAction($context->action);
+ * ```php
+ * use KaririCode\Authorization\Exception\AuthenticationRequiredException;
+ * use KaririCode\Authorization\Exception\AzCode;
+ *
+ * $signedIn = false;
+ *
+ * try {
+ *     $signedIn || throw AuthenticationRequiredException::forAction('invoice.approve');
+ * } catch (AuthenticationRequiredException $refused) {
+ *     assert($refused->errorCode === AzCode::AuthenticationRequired);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.8.1 §8.4, E-047; RFC 9110 §15.5.2; ADR-012.
  *

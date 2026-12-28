@@ -23,7 +23,23 @@ namespace KaririCode\Authorization\Integration;
  *
  * Example:
  *
- *     $perms = $cache->remember("authz:perms:{$tenant}:{$subject}", 300, fn() => $repository->permissionsOf($subject));
+ * ```php
+ * use KaririCode\Authorization\Integration\CacheBridge;
+ *
+ * $items = [];
+ * $cache = new CacheBridge(
+ *     get: function (string $key) use (&$items): mixed { return $items[$key] ?? null; },
+ *     set: function (string $key, mixed $value, int $ttl) use (&$items): void {
+ *         $items[$key] = $value;
+ *     },
+ *     delete: function (string $key) use (&$items): void { unset($items[$key]); },
+ * );
+ * $cache->remember('authz:perms:user-7', 300, fn () => ['post.edit']);
+ *
+ * assert($cache->get('authz:perms:user-7') === ['post.edit']);
+ * $cache->delete('authz:perms:user-7');   // evict when a role changes
+ * assert($cache->get('authz:perms:user-7') === null);
+ * ```
  *
  * References: PHP-FIG PSR-16; OWASP ASVS 5.0 8.3.2, 8.4.1.
  *

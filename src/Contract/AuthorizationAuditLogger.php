@@ -25,7 +25,45 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $audit = new CompositeAuthorizationAuditLogger($loggingBridge, $eventDispatcherBridge);
+ * ```php
+ * use KaririCode\Authorization\Contract\AuthorizationAuditLogger;
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Authorization\ValueObject\AuthorizationResult;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $audit = new class implements AuthorizationAuditLogger {
+ *     public array $trail = [];
+ *
+ *     public function recordDecision(AuthorizationContext $context, AuthorizationResult $result): void
+ *     {
+ *         $this->trail[] = $context->action . ' ' . $result->decision->name;
+ *     }
+ *
+ *     public function recordBypass(
+ *         AuthorizationContext $context,
+ *         AuthorizationResult $result,
+ *         string $bypassRole,
+ *     ): void {}
+ * };
+ * (new LayeredAuthorizer(new PolicyRegistry(), $audit))->can($identity, 'invoice.approve');
+ *
+ * assert($audit->trail === ['invoice.approve Denied']);
+ * ```
  *
  * References: OWASP ASVS 5.0 16.3.2, 16.3.3; ADR-004, ADR-005.
  *

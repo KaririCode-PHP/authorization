@@ -25,8 +25,15 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     $hierarchy = new RoleHierarchy(['admin' => ['editor'], 'editor' => ['viewer']]);
- *     $hierarchy->satisfies(['admin'], 'viewer'); // true
+ * ```php
+ * use KaririCode\Authorization\Core\RoleHierarchy;
+ *
+ * $hierarchy = new RoleHierarchy(['admin' => ['editor'], 'editor' => ['viewer']]);
+ *
+ * assert($hierarchy->satisfies(['admin'], 'viewer'));
+ * assert(!$hierarchy->satisfies(['viewer'], 'editor'));
+ * assert(in_array('viewer', $hierarchy->expand('editor'), true));
+ * ```
  *
  * References: ANSI/INCITS 359-2004 (hierarchical RBAC); Symfony
  * RoleHierarchyVoter (compared).

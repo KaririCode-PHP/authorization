@@ -27,7 +27,15 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     $configuration = new AuthorizerConfiguration(strategy: AccessStrategy::DenyOverrides, bypassRole: 'platform-root');
+ * ```php
+ * use KaririCode\Authorization\Configuration\AuthorizerConfiguration;
+ * use KaririCode\Authorization\Enum\AccessStrategy;
+ *
+ * $configuration = new AuthorizerConfiguration(bypassRole: 'platform-root');
+ *
+ * assert($configuration->strategy === AccessStrategy::DenyOverrides);
+ * assert($configuration->bypassRole === 'platform-root');
+ * ```
  *
  * References: Spec V4.3.3 §8.3 (fail closed); OWASP ASVS 5.0 8.4.1; ADR-006.
  *

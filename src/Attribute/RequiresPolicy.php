@@ -22,8 +22,20 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     #[RequiresPolicy('PostPolicy', action: 'post.publish')]
- *     public function publish(Request $request, string $id): Response {}
+ * ```php
+ * use KaririCode\Authorization\Attribute\RequiresPolicy;
+ *
+ * class InvoiceController
+ * {
+ *     #[RequiresPolicy('InvoicePolicy', action: 'invoice.approve')]
+ *     public function approve(): void {}
+ * }
+ *
+ * $method = new ReflectionMethod(InvoiceController::class, 'approve');
+ * $required = $method->getAttributes(RequiresPolicy::class)[0]->newInstance();
+ *
+ * assert($required->policyName === 'InvoicePolicy' && $required->action === 'invoice.approve');
+ * ```
  *
  * References: Spec V4.3.3 §9.3 (find() returns null, E-036).
  *

@@ -25,12 +25,23 @@ namespace KaririCode\Authorization\Contract;
  *
  * Example:
  *
- *     final readonly class Post implements ResourceOwner
- *     {
- *         public string $resourceType;
+ * ```php
+ * use KaririCode\Authorization\Contract\ResourceOwner;
+ * use KaririCode\Authorization\ValueObject\ResourceIdentifier;
  *
- *         public function __construct(public string $resourceId) { $this->resourceType = 'post'; }
+ * final readonly class Post implements ResourceOwner
+ * {
+ *     public string $resourceType;
+ *
+ *     public function __construct(public string $resourceId)
+ *     {
+ *         $this->resourceType = 'post';
  *     }
+ * }
+ *
+ * // can() accepts the object itself and reads this reference from it
+ * assert(ResourceIdentifier::fromOwner(new Post('42'))->toString() === 'post#42');
+ * ```
  *
  * References: PHP RFC "Property hooks"; ADR-003.
  *

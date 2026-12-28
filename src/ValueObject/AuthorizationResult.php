@@ -24,10 +24,14 @@ use KaririCode\Authorization\Enum\Decision;
  *
  * Example:
  *
- *     $result = $authorizer->authorize($context);
- *     if (!$result->isGranted()) {
- *         return $responses->forbidden();
- *     }
+ * ```php
+ * use KaririCode\Authorization\ValueObject\AuthorizationResult;
+ *
+ * $result = AuthorizationResult::denied('Only the owner may delete.', 'PostOwnership');
+ *
+ * assert(!$result->isGranted() && $result->isDenied());
+ * assert($result->policyName === 'PostOwnership');
+ * ```
  *
  * References: Spec V4.3.3 §8 (result objects), E-040 (query methods, no
  * hooks); ADR-004.

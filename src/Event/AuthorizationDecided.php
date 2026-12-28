@@ -24,7 +24,40 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $dispatcher->listen(AuthorizationDecided::class, static fn(AuthorizationDecided $e) => $counter->increment(['decision' => $e->result->decision->name]));
+ * ```php
+ * use KaririCode\Authorization\Enum\Decision;
+ * use KaririCode\Authorization\Event\AuthorizationDecided;
+ * use KaririCode\Authorization\Integration\EventDispatcherBridge;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Authorization\ValueObject\AuthorizationResult;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $seen = [];
+ * $bridge = new EventDispatcherBridge(function (object $event) use (&$seen): void {
+ *     $seen[$event::class] = $event;
+ * });
+ * $context = new AuthorizationContext($identity, 'invoice.approve');
+ *
+ * $bridge->recordDecision(
+ *     $context,
+ *     AuthorizationResult::implicitDeny(),
+ * );
+ *
+ * assert($seen[AuthorizationDecided::class]->result->decision === Decision::Denied);
+ * ```
  *
  * References: OWASP ASVS 5.0 16.3.2; ARFA 1.3 P5; ADR-004.
  *

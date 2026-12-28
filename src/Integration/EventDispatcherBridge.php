@@ -32,7 +32,35 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $events = new EventDispatcherBridge($dispatcher->dispatch(...));
+ * ```php
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Event\AccessDenied;
+ * use KaririCode\Authorization\Event\AuthorizationDecided;
+ * use KaririCode\Authorization\Integration\EventDispatcherBridge;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $seen = [];
+ * $audit = new EventDispatcherBridge(function (object $event) use (&$seen): void {
+ *     $seen[] = $event::class;
+ * });
+ * (new LayeredAuthorizer(new PolicyRegistry(), $audit))->can($identity, 'invoice.approve');
+ *
+ * assert($seen === [AuthorizationDecided::class, AccessDenied::class]);
+ * ```
  *
  * References: ARFA 1.3 P5; PHP-FIG PSR-14; ADR-004.
  *

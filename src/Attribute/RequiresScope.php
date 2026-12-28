@@ -25,9 +25,20 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
+ * ```php
+ * use KaririCode\Authorization\Attribute\RequiresScope;
+ *
+ * class InvoiceController
+ * {
  *     #[RequiresScope('orders:write')]
- *     #[RequiresPermission('order.cancel')]
- *     public function cancel(Request $request, string $id): Response {}
+ *     public function cancel(): void {}
+ * }
+ *
+ * $method = new ReflectionMethod(InvoiceController::class, 'cancel');
+ * $required = $method->getAttributes(RequiresScope::class)[0]->newInstance();
+ *
+ * assert($required->scopes === ['orders:write']);
+ * ```
  *
  * References: OWASP ASVS 5.0 10.3.2; RFC 6749 §3.3; RFC 9068.
  *

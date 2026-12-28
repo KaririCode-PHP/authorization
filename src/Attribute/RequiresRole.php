@@ -24,8 +24,20 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
  *
  * Example:
  *
- *     #[RequiresRole(['editor', 'moderator'])]
- *     public function publish(Request $request, string $id): Response {}
+ * ```php
+ * use KaririCode\Authorization\Attribute\RequiresRole;
+ *
+ * class InvoiceController
+ * {
+ *     #[RequiresRole(['accountant', 'manager'])]
+ *     public function approve(): void {}
+ * }
+ *
+ * $method = new ReflectionMethod(InvoiceController::class, 'approve');
+ * $required = $method->getAttributes(RequiresRole::class)[0]->newInstance();
+ *
+ * assert($required->roles === ['accountant', 'manager'] && !$required->requireAll);
+ * ```
  *
  * References: ANSI/INCITS 359-2004 (hierarchical RBAC); Spec V4.3.3 §30.
  *

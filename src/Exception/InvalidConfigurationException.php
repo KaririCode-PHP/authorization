@@ -24,7 +24,18 @@ use KaririCode\Exception\ConfigurationException as ConfigurationFailure;
  *
  * Example:
  *
- *     new RoleHierarchy(['a' => ['b'], 'b' => ['a']]); // throws InvalidConfigurationException 7356
+ * ```php
+ * use KaririCode\Authorization\Core\RoleHierarchy;
+ * use KaririCode\Authorization\Exception\AzCode;
+ * use KaririCode\Authorization\Exception\InvalidConfigurationException;
+ *
+ * try {
+ *     new RoleHierarchy(['admin' => ['editor'], 'editor' => ['admin']]);
+ * } catch (InvalidConfigurationException $refused) {
+ *     assert($refused->errorCode === AzCode::RoleCycle && $refused->cycle !== []);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: Spec V4.3.3 §8.4, §8.5 (fail fast).
  *

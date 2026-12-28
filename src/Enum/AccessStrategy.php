@@ -26,7 +26,35 @@ namespace KaririCode\Authorization\Enum;
  *
  * Example:
  *
- *     $approval = new CompositePolicy([$twoPersonRule, $amountLimit], AccessStrategy::AllOf, 'Approval');
+ * ```php
+ * use KaririCode\Authorization\Core\Policy\AlwaysDenyPolicy;
+ * use KaririCode\Authorization\Core\Policy\AlwaysGrantPolicy;
+ * use KaririCode\Authorization\Core\Policy\CompositePolicy;
+ * use KaririCode\Authorization\Enum\AccessStrategy;
+ * use KaririCode\Authorization\ValueObject\AuthorizationContext;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $policies = [new AlwaysGrantPolicy(), new AlwaysDenyPolicy()];
+ * $context = new AuthorizationContext($identity, 'report.export');
+ *
+ * $strict = new CompositePolicy($policies, AccessStrategy::DenyOverrides);
+ * $lenient = new CompositePolicy($policies, AccessStrategy::GrantOverrides);
+ *
+ * assert($strict->evaluate($context)->isDenied() && $lenient->evaluate($context)->isGranted());
+ * ```
  *
  * References: OASIS XACML 3.0 Appendix C; ADR-002.
  *

@@ -26,7 +26,38 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  *
  * Example:
  *
- *     $audit = new CompositeAuthorizationAuditLogger($loggingBridge, $eventDispatcherBridge);
+ * ```php
+ * use KaririCode\Authorization\Core\LayeredAuthorizer;
+ * use KaririCode\Authorization\Core\PolicyRegistry;
+ * use KaririCode\Authorization\Integration\CompositeAuthorizationAuditLogger;
+ * use KaririCode\Authorization\Integration\LoggingBridge;
+ * use KaririCode\Contract\Security\Identity;
+ *
+ * $identity = new class implements Identity {
+ *     public string $subject = 'user-7';
+ *     public array $roles = ['editor'], $scopes = [], $claims = [];
+ *     public function hasRole(string $role): bool { return in_array($role, $this->roles, true); }
+ *     public function hasScope(string $scope): bool { return false; }
+ *     public function hasAnyRole(string ...$r): bool
+ *     {
+ *         return array_intersect($r, $this->roles) !== [];
+ *     }
+ *     public function hasAllScopes(string ...$scopes): bool { return $scopes === []; }
+ *     public function claim(string $k, mixed $or = null): mixed { return $this->claims[$k] ?? $or; }
+ *     public function isAnonymous(): bool { return false; }
+ * };
+ * $lines = [];
+ * $log = function (string $message) use (&$lines): void {
+ *     $lines[] = $message;
+ * };
+ * $audit = new CompositeAuthorizationAuditLogger(
+ *     new LoggingBridge(info: $log, warning: $log),
+ *     new LoggingBridge(info: $log, warning: $log),
+ * );
+ * (new LayeredAuthorizer(new PolicyRegistry(), $audit))->can($identity, 'invoice.approve');
+ *
+ * assert($lines === ['Authorization denied', 'Authorization denied']);
+ * ```
  *
  * References: OWASP ASVS 5.0 16.3.2; ADR-005.
  *
