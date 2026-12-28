@@ -230,7 +230,7 @@ Open: no `Provider/` yet. When the kernel consumes `Contract\DI\ServiceProvider`
 
 ## 14. Performance
 
-No benchmarks exist; no latency figures are claimed. Per decision: one `appliesTo()` per candidate policy, at most one `evaluate()` per applicable policy (lazy), at most one RBAC and one ACL lookup, and one audit call. Latency is dominated by loader and sink I/O.
+No latency figures are claimed; `composer perf-cachegrind` counts the instructions of a policy decision and of the RBAC fallback (ADR-011). Per decision: one `appliesTo()` per candidate policy, at most one `evaluate()` per applicable policy (lazy), at most one RBAC and one ACL lookup, and one audit call. Latency is dominated by loader and sink I/O.
 
 ## 15. Revision History
 
