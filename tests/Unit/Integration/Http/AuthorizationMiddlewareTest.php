@@ -22,6 +22,7 @@ use KaririCode\Contract\Exception\Unauthenticated;
 use KaririCode\Contract\Security\Identity;
 use KaririCode\Exception\Failure;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -57,6 +58,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAuthenticatedIdentityThatIsRefusedIsAccessDenied(): void
     {
         try {
@@ -74,6 +76,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAnonymousCallerThatIsRefusedMustAuthenticate(): void
     {
         try {
@@ -89,6 +92,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAbstentionIsARefusal(): void
     {
         $this->expectException(AccessDeniedException::class);
@@ -109,6 +113,7 @@ final class AuthorizationMiddlewareTest extends TestCase
     // ── The identity ─────────────────────────────────────────────────────
 
     #[Test]
+    #[Group('fail-closed')]
     public function aRequestWithoutAnIdentityFailsAsAConfigurationError(): void
     {
         try {
