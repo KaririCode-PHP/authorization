@@ -26,8 +26,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
   Authorization slot can miss; there, the closure returns null only for the
   paths known to be public.
 
+- The `fail-closed` test group covers the refusals of `AuthorizationMiddleware`.
+
 ### Documentation
 
+- `AclLoader` and `AuthorizationAuditLogger` say that the library calls
+  `hasAclPermission()` and `recordBypass()` with named arguments: an
+  implementation keeps the parameter names of the interface.
+- SECURITY.md, the threat model and SPEC-001 no longer list the `#[Requires…]`
+  attributes as controls: no code of this package reads them.
 - The README opens with what the library is for, its use cases and its
   feature families (Specification 4.11.0 §17.2, E-101).
 

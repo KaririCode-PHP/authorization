@@ -307,6 +307,7 @@ $authorizer = new LayeredAuthorizer(
 
 - `RoleHierarchy` is immutable and validated at construction (empty names, self-inheritance and cycles are rejected). Use `expandAll($identity->roles)` inside your `PermissionLoader` and `satisfies($identity->roles, 'editor')` in role middleware.
 - ACL entries are keyed by `Identity::$subject`; `AclLoader::hasAclPermission()` receives the evaluation instant, so expiry is deterministic. With several token issuers, make subjects unique across them (ASVS 5.0 10.3.3).
+- In your `AclLoader`, keep the parameter names of the interface: the library calls `hasAclPermission()` with named arguments, and PHP throws an `Error` when a name differs.
 - Cached permissions delay revocation — keep TTLs short and evict on change (ASVS 5.0 8.3.2). `CacheBridge` adapts any cache through closures.
 
 ## Audit trail and events
@@ -324,6 +325,7 @@ $audit = new CompositeAuthorizationAuditLogger(
 
 - Log records carry who / what / where / when with offset-qualified timestamps (ASVS 5.0 16.2.1, 16.2.2): `actor.id` is the identity's `subject`, `actor.anonymous` flags unauthenticated callers, `actor.tenant_id` comes from the configured claim.
 - Events carry the full context and result: `AuthorizationDecided` (every decision), `AccessGranted`, `AccessDenied`, and `AccessBypassed` (alert on it).
+- To write a sink of your own, implement `AuthorizationAuditLogger` and keep the parameter names of the interface: the library calls `recordBypass()` with named arguments, and with another name every bypass fails with `AuditFailedException`. A sink that cannot record must throw.
 - Audit failures fail closed: `AuditFailedException` (7330, family `Runtime`) — the edge answers 503; alert on it. See ADR-005 for the availability trade-off.
 
 ## Declarative attributes

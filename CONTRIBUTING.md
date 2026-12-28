@@ -24,7 +24,7 @@ composer sbom        # CycloneDX 1.5 SBOM from composer.lock
 | `composer mutation` | MSI and covered MSI ≥ 80 |
 | `composer security` | valid manifest, no advisories, no secrets, fail-closed suite green |
 
-Update `docs/quality/QD-V433-COMPLIANCE.md` when a gate result changes.
+Update the newest record in `docs/quality` when a gate result changes.
 
 ## Rules (ARFA 1.3 Level 1 · Spec V4.3.3)
 

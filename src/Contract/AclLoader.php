@@ -18,6 +18,9 @@ use KaririCode\Contract\Security\Identity;
  * context's requestedAt), never at the loader's own clock; entries are keyed
  * by Identity::$subject and scoped to the tenant (OWASP ASVS 5.0 8.4.1). With
  * several token issuers, subjects must be unique across them (10.3.3).
+ * FallbackLayers calls hasAclPermission() with named arguments, so an
+ * implementation keeps the parameter names of this interface; with another
+ * name, PHP throws an Error for the unknown named parameter.
  *
  * Thread-safety: implementations must be safe to share across requests.
  *

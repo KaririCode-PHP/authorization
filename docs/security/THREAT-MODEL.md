@@ -19,8 +19,8 @@ Trusted: the `Identity` produced by the authenticator, policies and loaders writ
 | T1 | Elevation | A role grant overrides an ownership or tenant rule (BOLA) | policy Deny is terminal; RBAC/ACL run only after an abstention (ADR-001) | `aPolicyDenyIsTerminalEvenWhenRbacWouldGrant` |
 | T2 | Elevation | A tenant creates a role named like the bypass role | bypass disabled by default; opt-in name; never for anonymous callers (ADR-006) | `theRoleBypassIsDisabledByDefault`, `anAnonymousCallerNeverBypasses…` |
 | T3 | Elevation | A resource of the wrong type skips its policies | resource argument typed; malformed references rejected (ADR-003) | `aMalformedResourceReferenceIsRejected` |
-| T4 | Elevation | A broad token scope or a missing scope check | `#[RequiresScope]` + permission; scopes are a ceiling (ASVS 10.3.2) | `scopesAreAllRequiredAndNeverEmpty` |
-| T5 | Elevation | An empty requirement list passes vacuously | attributes reject empty sets | `anEmptyPermissionSetWouldPassVacuously…` |
+| T4 | Elevation | A broad token scope or a missing scope check | left to the application: check scopes in a policy (`Identity::hasScope()`) or in a middleware that reads `#[RequiresScope]`; no code of this package reads the attribute; scopes are a ceiling (ASVS 10.3.2) | `scopesAreAllRequiredAndNeverEmpty` |
+| T5 | Elevation | An empty requirement list passes vacuously | attributes reject empty sets when they are instantiated; the application's middleware reads and enforces them | `anEmptyPermissionSetWouldPassVacuously…` |
 | T6 | Repudiation | A grant leaves no audit record | audit before return; failure withholds the decision (ADR-005) | `fail-closed` group |
 | T7 | Repudiation | A policy forges a bypass to suppress or fake audit | routing decided by the authorizer, no flag on the result | `anOptInBypassSkipsPoliciesAndIsAuditedAsBypass` |
 | T8 | Information disclosure | Denial messages reveal policy internals or identifiers | results are internal; exception messages generic (ASVS 16.5.1, E-047) | `aResourceIdentifierNeverReachesTheMessage` |
