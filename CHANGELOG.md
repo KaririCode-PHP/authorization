@@ -10,6 +10,8 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - `RoleHierarchy` accepts a role with a numeric name, such as `'1'`, and
   `PolicyRegistry::descriptors()` lists a policy of a numeric resource type.
   Both raised a `TypeError`; the decisions for such a type were right.
+- The message of 7352 (empty resource type) names `withGlobalPolicy()`. It named
+  `PolicyDescriptor::GLOBAL`, which is not a key for `withTypePolicy()`.
 
 ### Changed
 

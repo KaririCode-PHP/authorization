@@ -84,7 +84,7 @@ final class InvalidConfigurationException extends ConfigurationFailure
 
     public static function emptyResourceType(): self
     {
-        return new self(AzCode::EmptyResourceType, 'A resource type key must not be empty; use PolicyDescriptor::GLOBAL for global policies.');
+        return new self(AzCode::EmptyResourceType, 'A resource type key must not be empty; register a policy for every type with withGlobalPolicy().');
     }
 
     public static function emptyComposite(): self
