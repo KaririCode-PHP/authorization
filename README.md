@@ -392,8 +392,7 @@ turns the exceptions into RFC 9457 problem details, the 401 with the
 guards, or pipe it into kariricode/http's `RouterRequestHandler`: it then runs
 after the match and reads `_route` and the route parameters, as above. A path
 has other spellings, and a closure that compares paths can miss one that the
-router still serves: `/invoices/7/` under its `Normalize` policy, or
-`//invoices/7` up to kariricode/router 6.0.1.
+router still serves, such as `/invoices/7/` under its `Normalize` policy.
 
 `null` lets the request through, so keep it for what is public:
 
