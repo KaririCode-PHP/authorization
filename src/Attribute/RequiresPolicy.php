@@ -9,12 +9,14 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 // ── Requires Policy Attribute ────────────────────────────────────────
 
 /**
- * Declares a named policy the middleware evaluates directly, bypassing the
- * type-based resolution of PolicyRegistry.
+ * Declares the named policy a handler requires, whatever the resource type.
+ * It is metadata: nothing in this package reads it, so it protects nothing
+ * until a middleware of your application evaluates it.
  *
  * Preconditions: a non-empty policy name (InvalidConfigurationException 7360
- * otherwise). The middleware resolves it with PolicyProvider::findByName()
- * and fails closed with PolicyNotFoundException::byName() when it is missing.
+ * otherwise). Your middleware resolves it with PolicyProvider::findByName()
+ * and must refuse the request when that returns null, for example with
+ * PolicyNotFoundException::byName().
  *
  * Thread-safety: immutable attribute value.
  *

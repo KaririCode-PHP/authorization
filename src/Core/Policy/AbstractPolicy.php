@@ -11,8 +11,9 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
 // ── AbstractPolicy ───────────────────────────────────────────────────
 
 /**
- * Template for resource policies: guarantees abstention outside the
- * policy's scope and offers verdict helpers attributed to the policy.
+ * Extend it to write one access rule of your application, such as "only the
+ * owner may delete a post". It abstains outside the policy's scope and
+ * offers verdict helpers attributed to the policy.
  *
  * Subclasses implement policyName(), appliesTo() and evaluateAction();
  * evaluate() is final and runs appliesTo, before(), evaluateAction().

@@ -11,7 +11,9 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 
 /**
  * Declares the OAuth scope(s) a handler requires from the caller's access
- * token; every listed scope is required (Identity::hasAllScopes()).
+ * token; every listed scope is required (Identity::hasAllScopes()). It is
+ * metadata: nothing in this package reads it, so it protects nothing until a
+ * middleware of your application checks it.
  *
  * Scopes are delegated authorization — what the client may do on the
  * user's behalf — and act as a ceiling: combine with #[RequiresPermission]

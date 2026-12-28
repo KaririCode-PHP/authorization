@@ -39,8 +39,8 @@ enum Effect
     case Allow;
 
     /**
-     * A Deny rule SHOULD provide a reason in PolicyDescriptor so the
-     * audit log can explain the denial to operators (not end users).
+     * A Deny rule should give its reason to AuthorizationResult::denied(), so
+     * the audit log can explain the denial to operators (not end users).
      */
     case Deny;
 

@@ -51,7 +51,7 @@ authorize(context)
 | I6 | Non-applicable policies never vote | `CompositePolicyTest::itIgnoresDelegatesThatDoNotApply` |
 | I7 | ACL expiry is evaluated at `AuthorizationContext::$requestedAt` | `aclIsEvaluatedAtTheContextInstant` |
 
-Anonymous callers are identities (`isAnonymous()`), never null; they hold no roles or scopes and receive only what a policy grants.
+Anonymous callers are identities (`isAnonymous()`), never null; they hold no roles or scopes and receive only what a policy, the permission loader or the ACL loader grants.
 
 ## 4. Contracts
 

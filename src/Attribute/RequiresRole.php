@@ -10,10 +10,11 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 // Metadata only — enforced by the host's authorization middleware.
 
 /**
- * Declares the role(s) a handler requires. Middleware evaluates it with
- * RoleHierarchy::satisfies(), so inherited roles count ("admin" satisfies a
- * requirement for "editor"); prefer #[RequiresPermission] for fine-grained
- * checks.
+ * Declares the role(s) a handler requires. It is metadata: nothing in this
+ * package reads it, so it protects nothing until a middleware of your
+ * application checks it. Check it with RoleHierarchy::satisfies(), so that
+ * inherited roles count ("admin" satisfies a requirement for "editor");
+ * prefer #[RequiresPermission] for fine-grained checks.
  *
  * Preconditions: at least one non-empty role name (7357 otherwise); an empty
  * set with requireAll would pass vacuously.

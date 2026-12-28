@@ -10,8 +10,9 @@ use KaririCode\Authorization\Exception\InvalidConfigurationException;
 // Metadata only — enforced by the host's authorization middleware.
 
 /**
- * Declares the permission(s) a handler requires; the host's middleware
- * checks them with Authorizer::can() before invoking the handler.
+ * Declares the permission(s) a handler requires. It is metadata: nothing in
+ * this package reads it, so it protects nothing until a middleware of your
+ * application checks it with Authorizer::can() before the handler runs.
  *
  * Preconditions: at least one non-empty permission name. An empty set would
  * make requireAll vacuously true (fail open) and is rejected with

@@ -14,6 +14,9 @@ use KaririCode\Contract\Security\Identity;
  * roles to the permissions it holds.
  *
  * Preconditions: implementations expand inherited roles themselves, for
+ * example with RoleHierarchy::expandAll($identity->roles), and scope lookups
+ * by tenant. Cached grants delay revocation: keep TTLs short or evict on
+ * role change (OWASP ASVS 5.0 8.3.2).
  *
  * Example:
  *
@@ -61,10 +64,6 @@ use KaririCode\Contract\Security\Identity;
  * Thread-safety: implementations must be safe to share across requests.
  *
  * Side effects: implementations typically query a database or a cache.
- *
- * Example:
- *
- *     $permissionLoader->hasPermission($identity, 'post.publish'); // bool
  *
  * References: ANSI/INCITS 359-2004; OWASP ASVS 5.0 8.2.1, 8.3.2.
  *

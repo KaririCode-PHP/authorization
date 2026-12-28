@@ -26,11 +26,12 @@ use KaririCode\Contract\Security\Identity;
 // withholds the decision (fail closed, ADR-005).
 
 /**
- * The policy decision point of the component: evaluates a context through
- * the layered pipeline and returns an audited verdict.
+ * Answers whether a caller may perform an action, from your policies first,
+ * then roles and access entries, and records the answer before giving it.
  *
- * Preconditions: never returns Abstain — the last stage turns an undecided
- * context into a closed-world denial. Exceptions from policies and loaders
+ * Preconditions: the attributes of the context are facts loaded on the
+ * server, never client input (OWASP ASVS 5.0 8.3.1). It never returns
+ * Abstain — the last stage turns an undecided context into a denial. Exceptions from policies and loaders
  * propagate unchanged (fail closed); the host's error handler logs them
  * (OWASP ASVS 5.0 16.3.4). The bypass never applies to anonymous identities.
  *
@@ -38,7 +39,8 @@ use KaririCode\Contract\Security\Identity;
  * requests and Swoole coroutines (ARFA 1.3 P1).
  *
  * Side effects: one audit call per decision, before the result is returned;
- * an audit failure raises AuditFailedException and withholds the decision.
+ * an audit failure raises AuditFailedException and withholds the decision. A
+ * policy or loader that throws ends the check with no audit record.
  *
  * Example:
  *
