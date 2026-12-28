@@ -5,7 +5,7 @@
 | Component | `kariricode/authorization` |
 | Version | 5.2.2 |
 | Architecture | ARFA 1.3 — Level 1 (Structural: P1, P4, P5) |
-| Code quality | KaririCode Specification V4.3.3 |
+| Code quality | KaririCode Specification 4.11.0 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
 | Ecosystem contracts | `kariricode/contract` ^2.14 (`Security\Identity`, `Exception\*`) |
 | Error codes | 7300–7499, prefix AZ (`Exception\AzCode`), as CODE-BLOCKS.md of kariricode/exception registers it; messages prefixed `[AZ_73xx]` |
@@ -173,9 +173,10 @@ Threat model: `docs/security/THREAT-MODEL.md` (Spec V4.3.3 §24).
 | P4 Protocol Agnosticism | ✓ | no transport types outside `Integration\Http`; denial is a result; the PSR-15 edge throws contract families that each protocol encodes (ADR-012); attributes are metadata |
 | P5 Continuous Observability | partial | structured logs and domain events correlated by `correlationId`; metrics derivable from events; traces and profiles are host concerns |
 
-## 10. Quality Gate (Spec V4.3.3 §29.1)
+## 10. Quality Gate (Specification §29.1)
 
-Toolchain and rationale: ADR-008 and ADR-009. Measured results and open release items: `docs/quality/QD-V433-COMPLIANCE.md`.
+Toolchain and rationale: ADR-008 and ADR-009. The results of this version are in
+[QD-V4110-COMPLIANCE](../quality/QD-V4110-COMPLIANCE.md); the table keeps those of 2026-11-27, of version 4.0.0.
 
 | Check | Command | Criterion | Result (2026-11-27, PHP 8.4.28) |
 |---|---|---|---|

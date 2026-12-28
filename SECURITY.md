@@ -25,6 +25,24 @@ Security-relevant behaviour of this package:
 - denials are results, not exceptions; exception messages never echo request data (Spec V4.3.3 E-047);
 - a policy can require OAuth scopes with `Identity::hasScope()` (OWASP ASVS 5.0 10.3.2); the `#[Requires…]` attributes only declare a requirement, and protect nothing until the application reads them.
 
+## Risk-based remediation targets
+
+For supported releases, a confirmed vulnerability in this package, in a runtime
+dependency or in the tools that build a release is corrected within these
+calendar days, counted from the day its severity is confirmed (ASVS 5.0 V15.1.1):
+
+| Priority | Remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+They are targets, not guarantees. Specification §24.6 applies as well: a report is
+acknowledged within 7 days and triaged within 14, in private, and disclosure is
+coordinated. A stricter deadline of another policy comes first. An exception
+records its reason, the mitigation, an owner and an expiry date.
+
 ## ASVS 5.0 requirement map
 
 The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so each row names what the package does toward a requirement and what stays with the application. Requirement texts: [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).
@@ -43,4 +61,4 @@ The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so 
 | V16.5.1 generic error messages | 2 | the authorizer returns denials as results; the HTTP edge throws them as PermissionDenied or Unauthenticated with a fixed message, the action kept as typed data; no exception message carries request data (E-047) | install an error boundary that answers them with problem details (kariricode/http `ProblemDetailsMiddleware`) | `everyMessageCarriesItsCodePrefixAndNoRequestData`, `aResourceIdentifierNeverReachesTheMessage`, `anAuthenticatedIdentityThatIsRefusedIsAccessDenied` |
 | V16.5.3 fail securely | 2 | an audit failure withholds the decision; exceptions from policies and loaders propagate; no `catch` fails open | answer `AuditFailedException` with 503 and alert | `anAuditFailureWithholdsTheDecision`, `anAuditFailureOnTheBypassPathAlsoFailsClosed`, `throwSitesUseNamedFactoriesAndNoCatchFailsOpen` |
 
-Threat model: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality and supply-chain status: [docs/quality/QD-V433-COMPLIANCE.md](docs/quality/QD-V433-COMPLIANCE.md).
+Threat model: [docs/security/THREAT-MODEL.md](docs/security/THREAT-MODEL.md). Quality record: [docs/quality/QD-V4110-COMPLIANCE.md](docs/quality/QD-V4110-COMPLIANCE.md).
