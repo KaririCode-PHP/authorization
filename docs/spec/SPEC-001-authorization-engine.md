@@ -151,7 +151,7 @@ Log fields: `event.type`, `actor.id` (the identity's `subject`), `actor.anonymou
 | 8.2.3 | 2 | Field-level rules only by action naming (`invoice.amount.write`) | partial |
 | 8.3.1 | 1 | Server-side library; attributes must be trusted server facts | yes |
 | 8.3.2 | 3 | Revocation latency depends on caches; guidance in `CacheBridge`/`PermissionLoader` | guidance |
-| 8.4.1 | 2 | Tenant-scoped loaders, tenant-boundary policy pattern, bypass opt-in | yes (with app policy) |
+| 8.4.1 | 2 | Global policies run for every resource type, before RBAC and ACL; bypass opt-in. The tenant-boundary policy and tenant-scoped loaders are the application's | yes (with app policy and loaders) |
 | 10.3.2 | 2 | `Identity::hasScope()` in the application's policies. `#[RequiresScope]` only declares a need: the application's middleware enforces it | yes (with app policy or middleware) |
 | 10.3.3 | 2 | ACL and loaders key on `subject`; multi-issuer deployments combine `iss` + `sub` | guidance |
 | 16.2.1 | ≤2 | who / what / where / when in every record | yes |

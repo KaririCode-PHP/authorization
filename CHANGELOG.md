@@ -11,38 +11,36 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
   `PolicyRegistry::descriptors()` lists a policy of a numeric resource type.
   Both raised a `TypeError`; the decisions for such a type were right.
 
-### Tests
-
-- Exercise policy scope, verdict attribution, pre-check decisions and the
-  documented constant policies against both supported Exception ranges.
-
-### Dependencies
-
-- Accept published Exception 3.x alongside the existing 2.x range.
-
 ### Changed
 
-- Migrate to the admitted KaririCode DevKit 1.14.0 and its first-party
-  cognitive-complexity rule (Specification 4.10.1, E-099), preserving the
-  ceiling of 15, remaining locked tools, and signed CI provenance.
-
-- Documentation: the README, SPEC-001 §4.1 and `AuthorizationMiddleware`
-  recommend deciding by the route (`_route`) instead of the path. A path has
-  other spellings, such as `//invoices/7`, that a comparison in the
-  Authorization slot can miss; there, the closure returns null only for the
-  paths known to be public.
-
-- The `fail-closed` test group covers the refusals of `AuthorizationMiddleware`.
+- Accepts `kariricode/exception` ^3.0 as well as ^2.1. Codes, families and
+  messages are the same with both.
 
 ### Documentation
 
+- The README, SPEC-001 §4.1 and `AuthorizationMiddleware` recommend deciding
+  by the route (`_route`) instead of the path. A path has other spellings, such
+  as `//invoices/7`, that a comparison in the Authorization slot can miss;
+  there, the closure returns null only for the paths known to be public.
 - `AclLoader` and `AuthorizationAuditLogger` say that the library calls
   `hasAclPermission()` and `recordBypass()` with named arguments: an
   implementation keeps the parameter names of the interface.
 - SECURITY.md, the threat model and SPEC-001 no longer list the `#[Requires…]`
   attributes as controls: no code of this package reads them.
+- The README and the docblocks say that a type policy is asked only when the
+  call names a resource of that type, and that `'*'` is not a wildcard in
+  `withTypePolicy()`.
+- SECURITY.md and SPEC-001 no longer list `RoleLoader` as a tenant control: no
+  code of this package calls it.
 - The README opens with what the library is for, its use cases and its
   feature families (Specification 4.11.0 §17.2, E-101).
+
+### Tests
+
+- The `fail-closed` group covers the refusals of `AuthorizationMiddleware`, and
+  the policies are tested with both ranges of `kariricode/exception`.
+- The build checks cognitive complexity with KaririCode Devkit (Specification
+  4.10.1, E-099).
 
 ## [5.2.1] — 2026-12-20
 

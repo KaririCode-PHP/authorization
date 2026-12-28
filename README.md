@@ -426,6 +426,8 @@ Enable the bypass only with a role name tenants cannot create or assign (ADR-006
 - It answers one question at a time. It does not list the resources a caller may see, nor turn a policy into a query filter.
 - Under `GrantOverrides` and `AnyOf`, and under `FirstApplicable` when the grant comes first, a policy that denies loses to one that grants; with the bypass role, no policy is asked ([ADR-002](docs/adr/ADR-002-combining-algorithms.md), [ADR-006](docs/adr/ADR-006-opt-in-role-bypass.md)).
 - The audit notices a sink that throws. A logger that hides its own write errors leaves decisions without a record, and a policy or loader that throws ends the check before anything is recorded.
+- The policies of a resource type run only when the call names a resource of that type: `can($identity, 'post.delete')` without the resource asks no `post` policy, and a role that has the permission is enough. Pass the resource on every call, or register the rule as a global policy.
+- `'*'` is not a wildcard in `withTypePolicy()`: register a rule for every type with `withGlobalPolicy()`.
 - A policy that should only restrict must return Deny: Abstain lets RBAC or ACL grant ([ADR-001](docs/adr/ADR-001-multi-layer-pipeline.md)).
 - ABAC facts such as the owner id and the tenant are not read from the entity: callers pass them as trusted attributes ([ADR-003](docs/adr/ADR-003-resource-owner-contract.md)).
 - Audit is fail-closed: while the audit sink is down, authorization fails, so the sink should be local and fast ([ADR-005](docs/adr/ADR-005-fail-closed-audit.md)).
