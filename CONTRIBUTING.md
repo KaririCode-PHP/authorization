@@ -10,7 +10,7 @@ composer security    # validate, audit of both locks, secret scan, fail-closed s
 composer sbom        # CycloneDX 1.5 SBOM from composer.lock
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install 1.14.0 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug.
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs (ADR-009). Install the release that `.github/workflows/ci.yml` pins by version and SHA-256. Mutation testing needs pcov or Xdebug.
 
 ## Gates (KaririCode Spec V4.3.3 §29.1)
 
@@ -46,7 +46,10 @@ Update `docs/quality/QD-V433-COMPLIANCE.md` when a gate result changes.
 | 7330–7339 | `AuditFailedException` | Runtime |
 | 7340–7349 | `InvalidContextException` | Validation |
 | 7350–7369 | `InvalidConfigurationException` | Configuration |
-| 7370–7499 | reserved | — |
+| 7370 | `AccessDeniedException` | PermissionDenied |
+| 7371 | `AuthenticationRequiredException` | Unauthenticated |
+| 7372 | `IdentityMissingException` | Configuration |
+| 7373–7499 | reserved | — |
 
 The ecosystem registry of record is CODE-BLOCKS.md of kariricode/exception; `CodeBlockRegistryTest` checks the AZ row.
 

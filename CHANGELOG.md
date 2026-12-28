@@ -26,6 +26,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
   Authorization slot can miss; there, the closure returns null only for the
   paths known to be public.
 
+### Documentation
+
+- The README opens with what the library is for, its use cases and its
+  feature families (Specification 4.11.0 §17.2, E-101).
+
 ## [5.2.1] — 2026-12-20
 
 ### Documentation
