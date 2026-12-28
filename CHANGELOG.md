@@ -26,6 +26,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
   Authorization slot can miss; there, the closure returns null only for the
   paths known to be public.
 
+## [5.2.1] — 2026-12-20
+
+### Documentation
+
+- Route private vulnerability reports to security@kariricode.org and clarify the
+  support boundaries in `SECURITY.md`. No runtime changes.
+
 ## [5.2.0] — 2026-12-18
 
 The HTTP edge (ADR-012). Nothing a 5.1 caller uses changes.
