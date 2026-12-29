@@ -43,6 +43,19 @@ acknowledged within 7 days and triaged within 14, in private, and disclosure is
 coordinated. A stricter deadline of another policy comes first. An exception
 records its reason, the mitigation, an owner and an expiry date.
 
+## Supply chain
+
+- Runtime dependencies: `kariricode/contract` (the `Identity` interface),
+  `kariricode/exception` (the bases of the exceptions) and the interfaces of PSR-7 and
+  PSR-15 (`psr/http-message`, `psr/http-server-handler` and
+  `psr/http-server-middleware`). `kariricode/authenticator` is suggested, not required.
+- `composer.lock` and `devkit.lock` are committed. `composer security` audits the
+  runtime and the toolchain, scans the tree for secrets and runs the fail-closed tests.
+- `composer sbom` writes a CycloneDX 1.5 document; CI keeps it as a build artifact.
+- CI checks the SHA-256 of KaririCode DevKit before it runs, pins every action by its
+  full commit SHA and runs the dependency review on pull requests.
+- Each release is a signed tag (Specification 4.11.0 §32.2).
+
 ## ASVS 5.0 requirement map
 
 The target is level 2 (`extra.kariricode.asvs`). ASVS verifies applications, so each row names what the package does toward a requirement and what stays with the application. Requirement texts: [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0).

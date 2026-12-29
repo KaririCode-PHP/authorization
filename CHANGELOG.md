@@ -5,6 +5,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Documentation
+
+- SECURITY.md has a section on the supply chain: the runtime dependencies, the locks and
+  what CI and a release check.
+- SPEC-001 calls ARFA level 1 by its name in the standard, Core.
+
 ## [5.3.0] — 2026-12-28
 
 ### Fixed
