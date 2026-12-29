@@ -4,7 +4,7 @@
 |---|---|
 | Component | `kariricode/authorization` |
 | Version | 5.3.0 |
-| Architecture | ARFA 1.3 — Level 1 (Structural: P1, P4, P5) |
+| Architecture | ARFA 1.3 — Level 1 (Core: P1, P4, P5) |
 | Code quality | KaririCode Specification 4.11.0 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
 | Ecosystem contracts | `kariricode/contract` ^2.14 (`Security\Identity`, `Exception\*`) |
