@@ -17,9 +17,8 @@ use KaririCode\Authorization\ValueObject\AuthorizationResult;
  * Preconditions: an implementation that cannot record must throw; the
  * authorizer then withholds the decision (fail closed, ADR-005). A sink that
  * swallows its own errors turns the trail into a best-effort one and must
- * document that choice. recordBypass() is called with named arguments, so an
- * implementation keeps the parameter names of this interface; with another
- * name, PHP throws an Error and no bypass is granted.
+ * document that choice. Both methods are called by position, so an
+ * implementation may name its parameters as it likes.
  *
  * Thread-safety: implementations must be safe to share across requests.
  *

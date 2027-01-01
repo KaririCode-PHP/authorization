@@ -87,6 +87,11 @@ final class InvalidConfigurationException extends ConfigurationFailure
         return new self(AzCode::EmptyResourceType, 'A resource type key must not be empty; register a policy for every type with withGlobalPolicy().');
     }
 
+    public static function wildcardResourceType(): self
+    {
+        return new self(AzCode::WildcardResourceType, "'*' is not a resource type and matches none; register a policy for every type with withGlobalPolicy().");
+    }
+
     public static function emptyComposite(): self
     {
         return new self(AzCode::EmptyComposite, 'A composite policy requires at least one delegate policy.');

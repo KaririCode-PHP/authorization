@@ -62,9 +62,9 @@ Anonymous callers are identities (`isAnonymous()`), never null; they hold no rol
 | `Core\Policy` | `evaluate()`, `appliesTo()`, `policyName()` | `AbstractPolicy` subclasses, `CompositePolicy`, `Always*Policy` |
 | `PolicyProvider` | `resolveForContext()`, `findByName()` (nullable, E-036), `descriptors()` | `Core\PolicyRegistry` |
 | `PermissionLoader` | `loadForIdentity()`, `hasPermission()` | application |
-| `AclLoader` | `loadForResource()`, `hasAclPermission(…, $at)`, called with named arguments: keep the parameter names | application |
+| `AclLoader` | `loadForResource()`, `hasAclPermission(…, $at)`, called by position | application |
 | `RoleLoader` | `loadByName()`, `loadMany()` | application |
-| `AuthorizationAuditLogger` | `recordDecision()`, `recordBypass()`, the second called with named arguments: keep the parameter names | `Integration\*Bridge`, composite |
+| `AuthorizationAuditLogger` | `recordDecision()`, `recordBypass()`, both called by position | `Integration\*Bridge`, composite |
 | `ResourceOwner` | properties `$resourceType`, `$resourceId` `{ get; }` | domain entities |
 
 ### 4.1 The HTTP edge
@@ -122,7 +122,8 @@ Every concrete exception extends the kariricode/exception base of exactly one fa
 | 7358 | `MalformedPermission` | `InvalidConfigurationException::malformedPermission()` | Configuration | 500 |
 | 7359 | `EmptyAclSubject` | `InvalidConfigurationException::emptyAclSubject()` | Configuration | 500 |
 | 7360 | `EmptyPolicyName` | `InvalidConfigurationException::emptyPolicyName()` | Configuration | 500 |
-| 7361–7369 | — | reserved | — | — |
+| 7361 | `WildcardResourceType` | `InvalidConfigurationException::wildcardResourceType()` | Configuration | 500 |
+| 7362–7369 | — | reserved | — | — |
 | 7370 | `AccessDenied` | `AccessDeniedException::forAction()` | PermissionDenied | 403 |
 | 7371 | `AuthenticationRequired` | `AuthenticationRequiredException::forAction()` | Unauthenticated | 401 |
 | 7372 | `IdentityMissing` | `IdentityMissingException::notOnRequest()` | Configuration | 500 |
@@ -244,6 +245,7 @@ No latency figures are claimed; `composer perf-cachegrind` counts the instructio
 | 2026-12-17 | Specification 4.8.1: identifiers as typed data, instruction lanes (ADR-011) |
 | 2026-12-18 | The HTTP edge: `AuthorizationMiddleware`, codes 7370–7372 on the PermissionDenied, Unauthenticated and Configuration families, PSR-7/PSR-15 interfaces (ADR-012) |
 | 2026-12-28 | Corrections: the `#[Requires…]` attributes are declarations, not controls; the named arguments of two contracts |
+| 2027-01-01 | `'*'` is refused as a resource type (7361); loaders and audit sinks are called by position |
 
 ## 16. References
 

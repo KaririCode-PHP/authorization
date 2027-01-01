@@ -5,6 +5,18 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `PolicyRegistry` refuses `'*'` as a resource type, with the new code
+  AZ_7361. It was never a wildcard, so a policy registered under it was asked for no
+  ordinary resource. Register a policy for every type with `withGlobalPolicy()`.
+
+### Fixed
+
+- The library calls `recordBypass()` and `hasAclPermission()` by position, so an
+  audit sink or an ACL loader may name its parameters as it likes. Before, another
+  name ended in an `Error` or in `AuditFailedException`.
+
 ### Documentation
 
 - SECURITY.md has a section on the supply chain: the runtime dependencies, the locks and

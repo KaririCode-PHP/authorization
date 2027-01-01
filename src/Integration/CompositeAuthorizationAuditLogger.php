@@ -87,7 +87,7 @@ final readonly class CompositeAuthorizationAuditLogger implements AuthorizationA
         AuthorizationResult $result,
         string $bypassRole,
     ): void {
-        $this->fanOut(static fn(AuthorizationAuditLogger $sink) => $sink->recordBypass(context: $context, result: $result, bypassRole: $bypassRole));
+        $this->fanOut(static fn(AuthorizationAuditLogger $sink) => $sink->recordBypass(...[$context, $result, $bypassRole]));
     }
 
     /**

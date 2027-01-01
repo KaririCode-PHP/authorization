@@ -71,6 +71,7 @@ enum AzCode: int implements ErrorCode
     case MalformedPermission           = 7358;
     case EmptyAclSubject               = 7359;
     case EmptyPolicyName               = 7360;
+    case WildcardResourceType          = 7361;
     case AccessDenied                  = 7370;
     case AuthenticationRequired        = 7371;
     case IdentityMissing               = 7372;
