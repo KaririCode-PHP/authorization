@@ -307,7 +307,6 @@ $authorizer = new LayeredAuthorizer(
 
 - `RoleHierarchy` is immutable and validated at construction (empty names, self-inheritance and cycles are rejected). Use `expandAll($identity->roles)` inside your `PermissionLoader` and `satisfies($identity->roles, 'editor')` in role middleware.
 - ACL entries are keyed by `Identity::$subject`; `AclLoader::hasAclPermission()` receives the evaluation instant, so expiry is deterministic. With several token issuers, make subjects unique across them (ASVS 5.0 10.3.3).
-- In your `AclLoader`, keep the parameter names of the interface: the library calls `hasAclPermission()` with named arguments, and PHP throws an `Error` when a name differs.
 - Cached permissions delay revocation — keep TTLs short and evict on change (ASVS 5.0 8.3.2). `CacheBridge` adapts any cache through closures.
 
 ## Audit trail and events
@@ -325,7 +324,7 @@ $audit = new CompositeAuthorizationAuditLogger(
 
 - Log records carry who / what / where / when with offset-qualified timestamps (ASVS 5.0 16.2.1, 16.2.2): `actor.id` is the identity's `subject`, `actor.anonymous` flags unauthenticated callers, `actor.tenant_id` comes from the configured claim.
 - Events carry the full context and result: `AuthorizationDecided` (every decision), `AccessGranted`, `AccessDenied`, and `AccessBypassed` (alert on it).
-- To write a sink of your own, implement `AuthorizationAuditLogger` and keep the parameter names of the interface: the library calls `recordBypass()` with named arguments, and with another name every bypass fails with `AuditFailedException`. A sink that cannot record must throw.
+- To write a sink of your own, implement `AuthorizationAuditLogger`. A sink that cannot record must throw.
 - Audit failures fail closed: `AuditFailedException` (7330, family `Runtime`) — the edge answers 503; alert on it. See ADR-005 for the availability trade-off.
 
 ## Declarative attributes
@@ -426,7 +425,7 @@ Enable the bypass only with a role name tenants cannot create or assign (ADR-006
 - Under `GrantOverrides` and `AnyOf`, and under `FirstApplicable` when the grant comes first, a policy that denies loses to one that grants; with the bypass role, no policy is asked ([ADR-002](docs/adr/ADR-002-combining-algorithms.md), [ADR-006](docs/adr/ADR-006-opt-in-role-bypass.md)).
 - The audit notices a sink that throws. A logger that hides its own write errors leaves decisions without a record, and a policy or loader that throws ends the check before anything is recorded.
 - The policies of a resource type run only when the call names a resource of that type: `can($identity, 'post.delete')` without the resource asks no `post` policy, and a role that has the permission is enough. Pass the resource on every call, or register the rule as a global policy.
-- `'*'` is not a wildcard in `withTypePolicy()`: register a rule for every type with `withGlobalPolicy()`.
+- `'*'` is not a wildcard in `withTypePolicy()`, which refuses it with `InvalidConfigurationException` (7361): register a rule for every type with `withGlobalPolicy()`.
 - A policy that should only restrict must return Deny: Abstain lets RBAC or ACL grant ([ADR-001](docs/adr/ADR-001-multi-layer-pipeline.md)).
 - ABAC facts such as the owner id and the tenant are not read from the entity: callers pass them as trusted attributes ([ADR-003](docs/adr/ADR-003-resource-owner-contract.md)).
 - Audit is fail-closed: while the audit sink is down, authorization fails, so the sink should be local and fast ([ADR-005](docs/adr/ADR-005-fail-closed-audit.md)).

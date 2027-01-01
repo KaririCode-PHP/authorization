@@ -39,7 +39,7 @@ final class ExceptionShapeTest extends TestCase
     /** Exceptions that carry several codes until the next major release gives each its own class: class => codes. */
     private const array SEVERAL_CODES = [
         // ADR-011: 6.0.0 gives each rule and each failure its own class.
-        \KaririCode\Authorization\Exception\InvalidConfigurationException::class => [7350, 7351, 7352, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360],
+        \KaririCode\Authorization\Exception\InvalidConfigurationException::class => [7350, 7351, 7352, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360, 7361],
         \KaririCode\Authorization\Exception\InvalidContextException::class       => [7340, 7341],
         \KaririCode\Authorization\Exception\PolicyNotFoundException::class       => [7310, 7311],
     ];

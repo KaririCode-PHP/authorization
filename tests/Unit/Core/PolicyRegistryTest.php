@@ -6,12 +6,14 @@ namespace KaririCode\Authorization\Tests\Unit\Core;
 
 use KaririCode\Authorization\Core\PolicyRegistry;
 use KaririCode\Authorization\Enum\Decision;
+use KaririCode\Authorization\Exception\AzCode;
 use KaririCode\Authorization\Exception\InvalidConfigurationException;
 use KaririCode\Authorization\Tests\Support\Fixtures;
 use KaririCode\Authorization\Tests\Support\StubPolicy;
 use KaririCode\Authorization\ValueObject\PolicyDescriptor;
 use KaririCode\Authorization\ValueObject\ResourceIdentifier;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -69,6 +71,19 @@ final class PolicyRegistryTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
 
         new PolicyRegistry(['' => [new StubPolicy('x', Decision::Granted)]]);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function theWildcardOfDescriptorsIsNoResourceType(): void
+    {
+        try {
+            new PolicyRegistry()->withTypePolicy('*', new StubPolicy('x', Decision::Denied));
+            self::fail("'*' was accepted as a resource type");
+        } catch (InvalidConfigurationException $refused) {
+            self::assertSame(AzCode::WildcardResourceType->value, $refused->getCode());
+            self::assertStringContainsString('withGlobalPolicy()', $refused->getMessage());
+        }
     }
 
     #[Test]

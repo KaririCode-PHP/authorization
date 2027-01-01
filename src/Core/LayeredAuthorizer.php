@@ -103,7 +103,7 @@ final readonly class LayeredAuthorizer implements Authorizer
                 action: $context->action,
                 resourceType: $context->resource->type ?? '',
             );
-            $this->audited(fn() => $this->audit->recordBypass(context: $context, result: $result, bypassRole: $bypassRole));
+            $this->audited(fn() => $this->audit->recordBypass(...[$context, $result, $bypassRole]));
 
             return $result;
         }

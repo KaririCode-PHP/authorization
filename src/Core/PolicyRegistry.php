@@ -19,9 +19,10 @@ use KaririCode\Authorization\ValueObject\PolicyDescriptor;
  * Preconditions: policy names are unique across the registry
  * (InvalidConfigurationException 7351), because findByName() looks one up by
  * its name; the same instance may serve several types. Resource type keys are
- * non-empty (7352) and match exactly: `'*'` is no wildcard, so register a rule
- * for every type with withGlobalPolicy(). Resolution order: type-specific
- * first, then global; a policy registered both ways is evaluated once.
+ * non-empty (7352) and match exactly: `'*'` is no wildcard and is refused
+ * (7361), so register a rule for every type with withGlobalPolicy(). Resolution
+ * order: type-specific first, then global; a policy registered both ways is
+ * evaluated once.
  *
  * Thread-safety: immutable; with*() return a new registry, so a shared
  * instance never changes mid-request (ARFA 1.3 P1).
@@ -65,7 +66,7 @@ final readonly class PolicyRegistry implements PolicyProvider, \Countable
      * @param array<array-key, list<Policy>> $byType Policies keyed by `ResourceIdentifier::$type`
      * @param list<Policy>                   $global Policies applied to every context
      *
-     * @throws InvalidConfigurationException On an empty resource type or a policy-name collision
+     * @throws InvalidConfigurationException On an empty resource type, on `'*'` or on a policy-name collision
      */
     public function __construct(array $byType = [], array $global = [])
     {
@@ -74,6 +75,9 @@ final readonly class PolicyRegistry implements PolicyProvider, \Countable
         foreach ($byType as $resourceType => $policies) {
             if ('' === $resourceType) {
                 throw InvalidConfigurationException::emptyResourceType();
+            }
+            if (PolicyDescriptor::GLOBAL === $resourceType) {
+                throw InvalidConfigurationException::wildcardResourceType();
             }
             foreach ($policies as $policy) {
                 $byName = self::indexed($byName, $policy);

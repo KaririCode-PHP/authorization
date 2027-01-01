@@ -106,11 +106,6 @@ final readonly class FallbackLayers
     {
         return null !== $this->acl
             && null !== $context->resource
-            && $this->acl->hasAclPermission(
-                identity: $context->identity,
-                resource: $context->resource,
-                permissionName: $context->action,
-                at: $context->requestedAt,
-            );
+            && $this->acl->hasAclPermission(...[$context->identity, $context->resource, $context->action, $context->requestedAt]);
     }
 }

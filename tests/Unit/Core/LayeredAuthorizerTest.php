@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace KaririCode\Authorization\Tests\Unit\Core;
 
 use KaririCode\Authorization\Configuration\AuthorizerConfiguration;
+use KaririCode\Authorization\Contract\AclLoader;
+use KaririCode\Authorization\Contract\AuthorizationAuditLogger;
 use KaririCode\Authorization\Contract\ResourceOwner;
 use KaririCode\Authorization\Core\FallbackLayers;
 use KaririCode\Authorization\Core\LayeredAuthorizer;
@@ -21,8 +23,10 @@ use KaririCode\Authorization\Tests\Support\SpyAuditLogger;
 use KaririCode\Authorization\Tests\Support\StubPolicy;
 use KaririCode\Authorization\ValueObject\AclEntry;
 use KaririCode\Authorization\ValueObject\AuthorizationContext;
+use KaririCode\Authorization\ValueObject\AuthorizationResult;
 use KaririCode\Authorization\ValueObject\Permission;
 use KaririCode\Authorization\ValueObject\ResourceIdentifier;
+use KaririCode\Contract\Security\Identity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -225,6 +229,47 @@ final class LayeredAuthorizerTest extends TestCase
         $this->expectException(AuditFailedException::class);
 
         $authorizer->authorize(Fixtures::context(identity: Fixtures::identity(roles: ['root'])));
+    }
+
+    #[Test]
+    public function aLoaderAndASinkMayNameTheirParametersAsTheyLike(): void
+    {
+        $acl = new class implements AclLoader {
+            public function loadForResource(Identity $who, ResourceIdentifier $what): array
+            {
+                return [];
+            }
+
+            public function hasAclPermission(Identity $who, ResourceIdentifier $what, string $ability, \DateTimeImmutable $now): bool
+            {
+                return 'user-1' === $who->subject && 'post.edit' === $ability && $now > new \DateTimeImmutable('@0');
+            }
+        };
+        $sink = new class implements AuthorizationAuditLogger {
+            /** @var list<string> */
+            public array $lines = [];
+
+            public function recordDecision(AuthorizationContext $request, AuthorizationResult $outcome): void
+            {
+                $this->lines[] = 'decision ' . ($outcome->policyName ?? '-');
+            }
+
+            public function recordBypass(AuthorizationContext $request, AuthorizationResult $outcome, string $role): void
+            {
+                $this->lines[] = 'bypass ' . $role;
+            }
+        };
+        $authorizer = new LayeredAuthorizer(
+            new PolicyRegistry(),
+            $sink,
+            fallback: new FallbackLayers(acl: $acl),
+            configuration: new AuthorizerConfiguration(bypassRole: 'root'),
+        );
+
+        self::assertTrue($authorizer->authorize(Fixtures::context())->isGranted());
+        self::assertTrue($authorizer->authorize(Fixtures::context(identity: Fixtures::identity(roles: ['root'])))->isGranted());
+        self::assertCount(2, $sink->lines);
+        self::assertSame('bypass root', $sink->lines[1]);
     }
 
     #[Test]

@@ -60,6 +60,7 @@ final class ExceptionsTest extends TestCase
             InvalidConfigurationException::emptyBypassRole(),
             InvalidConfigurationException::duplicatePolicyName('PostPolicy'),
             InvalidConfigurationException::emptyResourceType(),
+            InvalidConfigurationException::wildcardResourceType(),
             InvalidConfigurationException::emptyComposite(),
             InvalidConfigurationException::emptyRoleName(),
             InvalidConfigurationException::selfInheritance('admin'),
@@ -85,7 +86,7 @@ final class ExceptionsTest extends TestCase
             $codes[] = $exception->errorCode->value;
         }
 
-        self::assertSame([7340, 7341, 7350, 7351, 7352, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360, 7311, 7320, 7330, 7370, 7371, 7372], $codes);
+        self::assertSame([7340, 7341, 7350, 7351, 7352, 7361, 7353, 7354, 7355, 7356, 7357, 7358, 7359, 7360, 7311, 7320, 7330, 7370, 7371, 7372], $codes);
     }
 
     #[Test]
