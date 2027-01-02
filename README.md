@@ -120,7 +120,7 @@ authorizer before it runs a tool.
 ## Requirements
 
 - PHP ^8.4
-- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^2.14
+- [kariricode/contract](https://github.com/KaririCode-PHP/contract) ^3.0
 - [kariricode/exception](https://github.com/KaririCode-PHP/exception) ^3.0
 - [psr/http-message](https://www.php-fig.org/psr/psr-7/) ^2.0, [psr/http-server-handler and psr/http-server-middleware](https://www.php-fig.org/psr/psr-15/) ^1.0 (interfaces only, for the HTTP edge)
 

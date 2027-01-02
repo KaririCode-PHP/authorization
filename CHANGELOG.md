@@ -10,6 +10,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 - **Breaking:** `PolicyRegistry` refuses `'*'` as a resource type, with the new code
   AZ_7361. It was never a wildcard, so a policy registered under it was asked for no
   ordinary resource. Register a policy for every type with `withGlobalPolicy()`.
+- `kariricode/contract` ^3.0 is required, and 2.x is no longer accepted. This package used none of the types
+  that 3.0 removes, so nothing else changes with it. While another package of a project asks for 2.x,
+  Composer keeps the release before this one.
 
 ### Fixed
 
