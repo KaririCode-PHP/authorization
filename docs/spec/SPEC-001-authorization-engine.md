@@ -7,7 +7,7 @@
 | Architecture | ARFA 1.3 — Level 1 (Core: P1, P4, P5) |
 | Code quality | KaririCode Specification 4.11.0 |
 | Security target | OWASP ASVS 5.0 — Level 2 (Spec V4.3.3 §22 requires L2 for authorization) |
-| Ecosystem contracts | `kariricode/contract` ^2.14 (`Security\Identity`, `Exception\*`) |
+| Ecosystem contracts | `kariricode/contract` ^3.0 (`Security\Identity`, `Exception\*`) |
 | Error codes | 7300–7499, prefix AZ (`Exception\AzCode`), as CODE-BLOCKS.md of kariricode/exception registers it; messages prefixed `[AZ_73xx]` |
 | PHP | ^8.4 |
 | Status | Revised 2026-12-28 (what the attributes do and do not do) |
@@ -220,7 +220,7 @@ Gates G4, G5, the exception-family rule and §30 are enforced by `tests/Conforma
 
 | Dependency | Coupling | Note |
 |---|---|---|
-| `kariricode/contract` ^2.14 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation, PermissionDenied, Unauthenticated}` | runtime dependency (Spec V4.3.3 §31) |
+| `kariricode/contract` ^3.0 | `Security\Identity`, `Exception\{Configuration, NotFound, Runtime, Validation, PermissionDenied, Unauthenticated}` | runtime dependency (Spec V4.3.3 §31) |
 | `kariricode/exception` ^3.0 | `ConfigurationException`, `NotFoundException`, `RuntimeException`, `ValidationException`, `PermissionDeniedException`, `UnauthenticatedException`, `ErrorCode`, `CodeBlock` | runtime dependency: the exception bases and the code table (ADR-010, ADR-012) |
 | `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/http-server-middleware` ^1.0 | the interfaces `AuthorizationMiddleware` implements and reads | runtime dependency, interfaces only (ADR-012) |
 | `kariricode/authenticator` | none at compile time | produces the `Identity` this component consumes |
